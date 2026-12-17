@@ -1,0 +1,29 @@
+{
+  "name": "@s3t-pulse/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "S3T Pulse API: Express 5 + Mongoose 9 + Firebase Bearer guard + Pusher Change Streams",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.6.0",
+    "mongoose": "^9.13.6",
+    "pusher": "^5.3.4",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
