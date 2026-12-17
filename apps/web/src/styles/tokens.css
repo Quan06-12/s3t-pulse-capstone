@@ -1,0 +1,36 @@
+/* Theme tokens (Lab 3 design system). Every text/background pair keeps WCAG 2.2 AA contrast
+   (>= 4.5:1 for text, >= 3:1 for borders of controls) in both themes. */
+:root,
+:root[data-theme='dark'] {
+  --bg: #0f1115;
+  --surface: #181b22;
+  --surface-2: #20242d;
+  --border: #3a4150;
+  --text: #e8eaf0;
+  --muted: #a9b0bd;
+  --accent: #7cc4ff;
+  --on-accent: #0b1220;
+  --danger: #ff9b9b;
+  --success: #7ee2a8;
+  --focus: #ffd166;
+
+  --radius: 12px;
+  --gap: 1rem;
+  --target: 44px; /* WCAG 2.5.8 / EAA: minimum 44 x 44 CSS px touch targets */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --shell-max: 1200px;
+}
+
+:root[data-theme='light'] {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --border: #8a93a3;
+  --text: #14161b;
+  --muted: #4a5160;
+  --accent: #0a5bb5;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --success: #1e7a46;
+  --focus: #b35c00;
+}

@@ -1,0 +1,170 @@
+/* App shell: semantic landmarks + a container-query layout. The shell is a size container, so the
+   header switches between inline navigation and the drawer button from its own width (works the
+   same inside an iframe or a narrow side panel, not only on narrow screens). */
+.shell {
+  container: shell / inline-size;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.site-header__inner,
+.site-footer__inner,
+.main {
+  width: min(100% - 2rem, var(--shell-max));
+  margin-inline: auto;
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--target);
+  color: var(--text);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap; /* keep "S3T Pulse" on one line */
+  margin-right: auto;
+}
+
+/* Header buttons (theme toggle, Menu) never wrap their label. */
+.site-header .ghost-button,
+.menu-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-inline {
+  display: none;
+}
+
+.nav-list {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 0.85rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap; /* one line per link; the drawer takes over below the breakpoint */
+}
+
+.nav-link[aria-current='page'] {
+  background: var(--surface-2);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.menu-button {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Inline nav only when the shell is wide enough for every link on one line. */
+@container shell (min-width: 1000px) {
+  .nav-inline {
+    display: block;
+  }
+
+  .menu-button {
+    display: none;
+  }
+}
+
+.main {
+  padding-block: 2rem 3rem;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 1rem;
+}
+
+kbd {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+/* Sliding navigation drawer: a native modal <dialog> (focus trap, Esc and inert background built in). */
+.drawer {
+  margin: 0;
+  width: min(85vw, 320px);
+  height: 100dvh;
+  max-height: none;
+  padding: 1rem;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  transform: translateX(-100%);
+  transition: transform 200ms ease;
+}
+
+.drawer[open] {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .drawer[open] {
+    transform: translateX(-100%);
+  }
+}
+
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.drawer .nav-list {
+  flex-direction: column;
+}
+
+.drawer .nav-link {
+  width: 100%;
+}
