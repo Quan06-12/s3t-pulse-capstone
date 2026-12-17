@@ -1,0 +1,23 @@
+{
+  "name": "s3t-pulse-capstone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "S3T Pulse - verified civic & media hub (Lab 6 capstone): #JusticeForHimassTanVuu evidence + Man Dan FC crisis tracker",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tests/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  }
+}

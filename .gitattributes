@@ -1,0 +1,5 @@
+# Store text files with LF in the repo (Windows checkouts may convert on disk).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
