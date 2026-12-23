@@ -1,6 +1,7 @@
 # Commit History — S3T Pulse
 
-Every row is a real commit on `main` (`git log --oneline`). Notes explain the commits whose message or
+Every row is a real commit on `main` (`git log --oneline`). From A4 on, work lands through pull requests
+that are squash-merged, so one row is one PR; the PR keeps the individual commits. Notes explain the commits whose message or
 contents do not match the usual one-change-per-commit rule; history that was already pushed was not rewritten.
 
 ## M1 — Core Foundations
@@ -52,5 +53,55 @@ contents do not match the usual one-change-per-commit rule; history that was alr
 | 30 | `c2f3446` | chore(m2-api): seed the deterministic Man Dan FC demo season |  |
 | 31 | `1a09e8d` | feat(m2-web): add Zod-checked tracker client, text helpers and live hooks |  |
 | 32 | `9767cad` | feat(m2-web): add Man Dan FC tracker page with table, streak hero and reactions |  |
-| 33 | *(this commit)* | test(m2-api): add HTTP contract tests for validation, auth and body limits | |
-| 34 | *(this commit)* | docs(m2): record M2 commits, AI failure audit and task status | |
+| 33 | `f51a428` | test(m2-api): add HTTP contract tests for validation, auth and body limits |  |
+| 34 | `129848a` | docs(m2): record M2 commits, AI failure audit and task status |  |
+
+## M3 — Dual-Agent Integration
+
+| # | Commit | Change | Note |
+| --- | --- | --- | --- |
+| 1 | `85895ac` | feat(m3-web): add WebMCP registry, injection guard and agent store |  |
+| 2 | `1106af8` | feat(m3-web): expose 5 WebMCP tools with consent dialog for mutating ones |  |
+| 3 | `6102647` | feat(m3-web): add /agent console and llms.txt |  |
+| 4 | `0eef49b` | test(m3-web): cover WebMCP tool schemas, consent and injection guard |  |
+| 5 | `e815b56` | feat(m3-agent): port MCP v2 QA server and bounded ToolLoopAgent to packages/mcp-audit |  |
+| 6 | `2d8f5bd` | docs(m3): document agent tool schemas and limits in AGENTS.md |  |
+
+## Bonus A1 — Optimistic UI and offline queue
+
+| # | Commit | Change | Note |
+| --- | --- | --- | --- |
+| 1 | `b584bc2` | feat(a1): echo clientRequestId and drop own Pusher echoes |  |
+| 2 | `3ba8bd4` | feat(a1): add IndexedDB offline queue for fan reactions with flush on online |  |
+| 3 | `8c5ddd3` | feat(a1): optimistic reaction cards with useOptimistic and Pending Sync badge | Includes the scroll fix for CAP-12 |
+
+## Bonus A2 — PostgreSQL + Prisma
+
+| # | Commit | Change | Note |
+| --- | --- | --- | --- |
+| 1 | `b884a42` | feat(a2): add Prisma 7 schema and migration for RBAC and append-only audit log on Neon |  |
+| 2 | `1997645` | feat(a2): add Postgres client, role lookup, parameterized audit writes and admin seed |  |
+| 3 | `59339c8` | feat(a2): read admin role from Postgres and audit match and cover moderation |  |
+| 4 | `ab94d2e` | test(a2): cover requireAdmin decisions and Postgres RBAC/audit integration |  |
+| 5 | `485e168` | fix(a2): generate the Prisma client before the seed scripts | CAP-13 |
+
+## Bonus A3 — Remote MCP PR reviewer
+
+| # | Commit | Change | Note |
+| --- | --- | --- | --- |
+| 1 | `773b09d` | feat(a3): serve read-only MCP tools over stateless Streamable HTTP with Origin and version guards |  |
+| 2 | `6f02912` | feat(a3): add PR reviewer with axe, LCP/CLS, secret scan and bounded Gemini Interactions summary |  |
+| 3 | `a635654` | ci(a3): run the MCP PR reviewer on pull requests with fork isolation and read-only scopes |  |
+| 4 | `16e6131` | chore: trigger the PR reviewer | Empty test change on the PR #1 branch to start the workflow |
+| 5 | `92dd6ef` | fix(a3): drop fake DB credentials from test config and scan the whole repo in PR reviews | CAP-14, found by the reviewer itself |
+| 6 | `a4a5c0a` | Merge pull request #1 from Quan06-12/test/pr-review | Merge commit (PR #1 was merged, not squashed) |
+
+## Bonus A4 and M4 — Hardening, CI/CD and deploy
+
+| # | Commit | Change | Note |
+| --- | --- | --- | --- |
+| 1 | `c6248ac` | Bonus A4: security headers, magic-byte sniffing, INP batching, 44px targets (#2) | Squash of PR #2 |
+| 2 | `e048150` | M4: CI, Playwright + axe e2e, Sentry, lazy Firebase, CSP and deploy config (#3) | Squash of PR #3 (CAP-16 – CAP-18 fixed inside) |
+| 3 | `d8e6f3d` | fix(m4): allow the deployed Render API origin in the web CSP (#4) | CAP-19 |
+| 4 | *(PR #5)* | fix(m4): init Firebase Auth without the popup resolver so the CSP never blocks gapi | CAP-20 |
+| 5 | *(this PR)* | docs(m4): record M3, bonus and M4 work, deploy URLs and audit entries |  |
