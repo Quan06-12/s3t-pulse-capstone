@@ -28,8 +28,11 @@ export async function readJson<T>(res: Response, schema: z.ZodType<T>): Promise<
   return parsed.data;
 }
 
-export async function getJson<T>(path: string, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
-  return readJson(await fetch(`${API}${path}`, signal ? { signal } : {}), schema);
+export async function getJson<T>(path: string, schema: z.ZodType<T>, signal?: AbortSignal, token?: string): Promise<T> {
+  const init: RequestInit = {};
+  if (signal) init.signal = signal;
+  if (token) init.headers = { Authorization: `Bearer ${token}` };
+  return readJson(await fetch(`${API}${path}`, init), schema);
 }
 
 // POST with a Firebase ID token. The token comes from the caller so this file stays free of auth code.

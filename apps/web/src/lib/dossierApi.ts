@@ -38,3 +38,20 @@ export type SignResult = z.infer<typeof SignResultSchema>;
 export function signDossier(slug: string, clientRequestId: string, token: string): Promise<SignResult> {
   return postJson(`/api/dossiers/${encodeURIComponent(slug)}/sign`, { clientRequestId }, SignResultSchema, token);
 }
+
+// GET /api/dossiers/:id/signature -> has the signed-in user already signed this dossier?
+export async function fetchSignedStatus(slug: string, token: string, signal: AbortSignal): Promise<boolean> {
+  const res = await getJson(
+    `/api/dossiers/${encodeURIComponent(slug)}/signature`,
+    z.object({ signed: z.boolean() }),
+    signal,
+    token,
+  );
+  return res.signed;
+}
+
+// Pusher payload on channel "dossier-<slug>", event "signature-count" (apps/api/src/lib/realtime.ts).
+export const SignatureCountEventSchema = z.object({
+  slug: z.string(),
+  signatureCount: z.number().int().min(0),
+});

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DossierSchema, fetchDossier, signDossier } from '../lib/dossierApi';
+import { DossierSchema, SignatureCountEventSchema, fetchDossier, fetchSignedStatus, signDossier } from '../lib/dossierApi';
 
 const sample = {
   slug: 'case-001',
@@ -63,5 +63,21 @@ describe('signDossier', () => {
   it('surfaces 401 as an error', async () => {
     mockFetch(401, { error: 'Invalid or expired token' });
     await expect(signDossier('case-001', id, 'bad')).rejects.toThrow('Invalid or expired token');
+  });
+});
+
+describe('signed status and live events', () => {
+  it('reads the signed flag with the bearer token', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ signed: true }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(fetchSignedStatus('case-001', 'tok', new AbortController().signal)).resolves.toBe(true);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/api\/dossiers\/case-001\/signature$/);
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer tok' });
+  });
+
+  it('accepts a valid Pusher payload and rejects a malformed one', () => {
+    expect(SignatureCountEventSchema.safeParse({ slug: 'case-001', signatureCount: 2 }).success).toBe(true);
+    expect(SignatureCountEventSchema.safeParse({ slug: 'case-001', signatureCount: '2' }).success).toBe(false);
   });
 });
