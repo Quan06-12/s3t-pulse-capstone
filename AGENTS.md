@@ -15,7 +15,8 @@ Rules for AI coding agents (Claude, Copilot, Cursor, the in-repo MCP QA agent) w
 
 ## Checks before finishing (all must pass)
 - `npm run typecheck` · `npm run lint` · `npm test` from the repository root.
-- Web UI changes: no axe WCAG 2.2 AA violations, keyboard reachable, 44 px targets, visible focus.
+- Web UI changes: no axe WCAG 2.2 AA violations in dark AND light theme, keyboard reachable with no trap,
+  44 x 44 px targets (standalone links use `.target`), visible `:focus-visible` ring, contrast >= 4.5:1.
 
 ## Always
 - Validate every network payload and route param with Zod before it reaches state or the database.
@@ -30,6 +31,9 @@ Rules for AI coding agents (Claude, Copilot, Cursor, the in-repo MCP QA agent) w
 - Never print SDK error objects (they can contain credentials); log status and `message` only.
 - Never give an agent a mutating tool without human approval, or run an agent loop without `stopWhen`.
 - Never edit an applied migration; add a new one. Never UPDATE or DELETE `moderation_audit_log` (a trigger rejects it).
+- Never trust a file name or `file.type`: check magic bytes (`checkFileContent` in the browser, `verifyRemoteImage`
+  before a cover URL is saved). Every API response carries the headers in `middleware/securityHeaders.ts`.
+- Never `setState` once per realtime event or streamed token: buffer with `createFrameBatcher` (one render per frame).
 - Never build SQL by string concatenation: use Prisma queries or the `$executeRaw`/`$queryRaw` tagged templates.
 - Admin checks read roles from Postgres (`requireAdmin`); `ADMIN_UIDS` only seeds the first admins.
 

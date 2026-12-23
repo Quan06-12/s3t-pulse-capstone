@@ -12,6 +12,7 @@ import {
   SIGNATURE_TTL_SECONDS,
 } from '../lib/cloudinary.js';
 import { recordAudit } from '../lib/audit.js';
+import { verifyRemoteImage } from '../lib/imageSniff.js';
 import { currentUser, requireAdmin, verifyFirebaseToken } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
 import { DossierModel } from '../models/Dossier.js';
@@ -67,6 +68,9 @@ coversRouter.patch('/:id/cover', async (req, res) => {
   const slug = await existingSlug(req.params.id);
   const { coverUrl } = SaveCoverSchema.parse(req.body);
   if (!isOwnedCoverUrl(coverUrl, slug)) throw new HttpError(400, 'Cover must be an image uploaded for this dossier');
+  // Magic bytes of the stored file must match its extension (Bonus A4), before the URL is saved.
+  const sniff = await verifyRemoteImage(coverUrl);
+  if (!sniff.ok) throw new HttpError(400, `Cover rejected: ${sniff.reason}`);
 
   const doc = await DossierModel.findOneAndUpdate(
     { slug },

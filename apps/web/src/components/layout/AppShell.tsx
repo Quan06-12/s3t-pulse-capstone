@@ -62,7 +62,9 @@ export function AppShell() {
       <footer className="site-footer">
         <div className="site-footer__inner">
           <p>
-            S3T Pulse · UIT Lab 6 capstone · <Link to="/agent">Agent console</Link>
+            S3T Pulse · UIT Lab 6 capstone · <Link to="/agent" className="target">
+              Agent console
+            </Link>
           </p>
           <p>
             Shortcuts: <kbd>g</kbd> <kbd>h</kbd> home · <kbd>g</kbd> <kbd>r</kbd> reels · <kbd>g</kbd> <kbd>t</kbd> tracker

@@ -13,3 +13,27 @@ export function checkFile(file: File | null): string | null {
   if (file.size > MAX_BYTES) return 'Image must be 5 MB or smaller';
   return null;
 }
+// Bonus A4: magic-byte sniffing. file.type comes from the file name and can be faked (a renamed
+// .exe shows up as image/jpeg), so the first bytes decide. The API checks the stored file again.
+const SIGNATURES: { type: AllowedType; bytes: readonly number[]; offset?: number; also?: { bytes: readonly number[]; offset: number } }[] = [
+  { type: 'image/jpeg', bytes: [0xff, 0xd8, 0xff] },
+  { type: 'image/png', bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+  { type: 'image/webp', bytes: [0x52, 0x49, 0x46, 0x46], also: { bytes: [0x57, 0x45, 0x42, 0x50], offset: 8 } },
+];
+
+const matches = (head: Uint8Array, sig: readonly number[], offset = 0) =>
+  head.length >= offset + sig.length && sig.every((b, i) => head[offset + i] === b);
+
+export function sniffImageBytes(head: Uint8Array): AllowedType | null {
+  const hit = SIGNATURES.find((s) => matches(head, s.bytes, s.offset) && (!s.also || matches(head, s.also.bytes, s.also.offset)));
+  return hit?.type ?? null;
+}
+
+/** Reads the first 12 bytes; returns an error message when they are not the image type the file claims. */
+export async function checkFileContent(file: File): Promise<string | null> {
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const actual = sniffImageBytes(head);
+  if (!actual) return 'This file is not a real JPEG, PNG or WebP image';
+  if (actual !== file.type) return `This file is really ${actual.replace('image/', '').toUpperCase()}, not what its name says`;
+  return null;
+}

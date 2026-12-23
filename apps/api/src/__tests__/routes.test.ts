@@ -90,4 +90,14 @@ describe('body limits and CORS', () => {
     const other = await fetch(`${base}/api/health`, { headers: { Origin: 'https://evil.example' } });
     expect(other.headers.get('access-control-allow-origin')).toBeNull();
   });
+
+  it('sends strict security headers on every response, including errors (Bonus A4)', async () => {
+    for (const path of ['/api/health', '/api/nope']) {
+      const res = await fetch(`${base}${path}`);
+      expect(res.headers.get('content-security-policy')).toContain("default-src 'none'");
+      expect(res.headers.get('strict-transport-security')).toBe('max-age=63072000; includeSubDomains; preload');
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(res.headers.get('x-powered-by')).toBeNull();
+    }
+  });
 });

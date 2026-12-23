@@ -29,6 +29,15 @@ a {
   color: var(--accent);
 }
 
+/* Bonus A4: a standalone link (not a word inside a sentence) gets a 44 x 44 CSS px hit area.
+   Links inside running text keep the WCAG 2.5.8 inline exception, so lines do not grow. */
+.target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
 img,
 video {
   max-width: 100%;

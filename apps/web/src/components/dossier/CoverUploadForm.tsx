@@ -3,7 +3,7 @@ import { uploadToCloudinary } from '../../lib/cloudinaryUpload';
 import { saveCover, signCoverUpload } from '../../lib/dossierApi';
 import { getIdToken } from '../../lib/firebase';
 import { ApiError } from '../../lib/http';
-import { ALLOWED_TYPES, checkFile, isAllowedType } from '../../lib/uploadGuard';
+import { ALLOWED_TYPES, checkFile, checkFileContent, isAllowedType } from '../../lib/uploadGuard';
 import { useAuth } from '../../state/authContext';
 
 interface CoverUploadFormProps {
@@ -59,6 +59,8 @@ export function CoverUploadForm({ slug, onUploaded }: CoverUploadFormProps) {
     if (!(file instanceof File)) return setError('Choose an image to upload');
     const problem = checkFile(file);
     if (problem || !isAllowedType(file.type)) return setError(problem ?? 'Only JPEG, PNG or WebP images');
+    const fake = await checkFileContent(file);
+    if (fake) return setError(fake);
 
     const controller = new AbortController();
     abortRef.current = controller;

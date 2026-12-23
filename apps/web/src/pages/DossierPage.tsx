@@ -104,7 +104,9 @@ function NotFound({ reason }: { reason: string }) {
       <h1 className="page-title">Dossier not found</h1>
       <p role="alert">{reason}</p>
       <p>
-        <Link to="/">Back to the home page</Link>
+        <Link to="/" className="target">
+          Back to the home page
+        </Link>
       </p>
     </>
   );
