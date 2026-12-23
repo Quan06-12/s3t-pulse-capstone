@@ -62,3 +62,4 @@ npm run dev:api                   # http://localhost:5003/api/health
 ## AI-assisted development
 AI tools helped plan, write and review this project. Every AI mistake that actually happened is logged in
 [AI_FAILURE_AUDIT.md](AI_FAILURE_AUDIT.md) with its root cause and the verified fix.
+
