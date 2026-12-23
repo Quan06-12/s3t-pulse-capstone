@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { auditRouter } from './routes/audit.js';
 import { coversRouter } from './routes/covers.js';
 import { dossiersRouter } from './routes/dossiers.js';
 import { matchesRouter } from './routes/matches.js';
@@ -48,6 +49,7 @@ export function createApp() {
   app.use('/api/tracker', trackerRouter);
   app.use('/api/matches', matchesRouter);
   app.use('/api/reactions', reactionsRouter);
+  app.use('/api/audit', auditRouter);
 
   app.use(notFound);
   app.use(errorHandler);

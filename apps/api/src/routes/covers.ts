@@ -11,7 +11,8 @@ import {
   MAX_UPLOAD_BYTES,
   SIGNATURE_TTL_SECONDS,
 } from '../lib/cloudinary.js';
-import { requireAdmin, verifyFirebaseToken } from '../middleware/auth.js';
+import { recordAudit } from '../lib/audit.js';
+import { currentUser, requireAdmin, verifyFirebaseToken } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
 import { DossierModel } from '../models/Dossier.js';
 
@@ -72,5 +73,6 @@ coversRouter.patch('/:id/cover', async (req, res) => {
     { $set: { coverUrl } },
     { returnDocument: 'after', projection: '-_id slug coverUrl' },
   ).lean();
+  await recordAudit({ actorId: currentUser(req).uid, action: 'DOSSIER_COVER_UPDATED', targetType: 'dossier', targetId: slug, details: { coverUrl } });
   res.json(doc);
 });

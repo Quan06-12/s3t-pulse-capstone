@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { recordAudit } from '../lib/audit.js';
 import { toMatchJson } from '../lib/serialize.js';
 import { currentUser, requireAdmin, verifyFirebaseToken } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
@@ -51,6 +52,14 @@ matchesRouter.post('/', verifyFirebaseToken, requireAdmin, async (req, res) => {
 
   try {
     const match = await Match.create({ ...input, playedAt: new Date(input.playedAt), createdBy: currentUser(req).uid });
+    // Replays (200) are not logged again: only the request that created the result is an action.
+    await recordAudit({
+      actorId: currentUser(req).uid,
+      action: 'MATCH_RECORDED',
+      targetType: 'match',
+      targetId: match._id.toString(),
+      details: { matchday: input.matchday, score: `${input.home} ${input.homeGoals}-${input.awayGoals} ${input.away}` },
+    });
     res.status(201).json({ match: toMatchJson(match), replayed: false });
   } catch (err) {
     // Two identical requests raced past the checks above: the unique index lets only one in.
@@ -68,5 +77,12 @@ matchesRouter.delete('/:id', verifyFirebaseToken, requireAdmin, async (req, res)
   if (!/^[a-f\d]{24}$/i.test(id)) throw new HttpError(400, 'Invalid match id');
   const deleted = await Match.findByIdAndDelete(id).lean();
   if (!deleted) throw new HttpError(404, 'Match not found');
+  await recordAudit({
+    actorId: currentUser(req).uid,
+    action: 'MATCH_DELETED',
+    targetType: 'match',
+    targetId: id,
+    details: { matchday: deleted.matchday, score: `${deleted.home} ${deleted.homeGoals}-${deleted.awayGoals} ${deleted.away}` },
+  });
   res.json({ deleted: id });
 });

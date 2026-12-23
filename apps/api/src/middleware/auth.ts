@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { env } from '../config/env.js';
 import { adminAuth } from '../lib/firebaseAdmin.js';
+import { ensureUser, hasRole } from '../lib/rbac.js';
 
 const BEARER = /^Bearer\s+(.+)$/i;
 
@@ -23,10 +23,26 @@ export async function verifyFirebaseToken(req: Request, res: Response, next: Nex
   }
 }
 
-// Only the uids in ADMIN_UIDS pass (admin-only writes). Runs after verifyFirebaseToken.
-export function requireAdmin(req: Request, res: Response, next: NextFunction) {
-  if (!req.user || !env.ADMIN_UIDS.includes(req.user.uid)) {
-    res.status(403).json({ error: 'Only admins can do this' });
+// Admin-only writes (Bonus A2): the role comes from Postgres (users -> user_roles -> roles), not from
+// an env list. ADMIN_UIDS only bootstraps the first admins (npm run db:seed). Runs after
+// verifyFirebaseToken. If Postgres is unreachable the request stops with 503 BEFORE any MongoDB
+// write, so no admin change can happen without its audit row being possible.
+export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const user = req.user;
+  if (!user) {
+    res.status(401).json({ error: 'Missing bearer token' });
+    return;
+  }
+  try {
+    await ensureUser(user.uid, user.email ?? null, displayName(user));
+    if (!(await hasRole(user.uid, 'admin'))) {
+      res.status(403).json({ error: 'Only admins can do this' });
+      return;
+    }
+  } catch (err) {
+    const e = err instanceof Error ? err : new Error(String(err));
+    console.error(`[rbac] role check failed: ${e.name}: ${e.message}`);
+    res.status(503).json({ error: 'Role check unavailable, try again shortly' });
     return;
   }
   next();
