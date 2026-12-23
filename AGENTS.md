@@ -26,3 +26,25 @@ Rules for AI coding agents (Claude, Copilot, Cursor, the in-repo MCP QA agent) w
 - Never use `ReactDOM.render`, Firebase compat/v8, `gridfs-stream`, Heroku URLs, MCP v1 `server.tool()`.
 - Never print SDK error objects (they can contain credentials); log status and `message` only.
 - Never give an agent a mutating tool without human approval, or run an agent loop without `stopWhen`.
+
+## Agent surfaces (M3)
+### In-app WebMCP tools (`apps/web/src/agent`, page `/agent`)
+| Tool | Kind | Input (Zod, strict) | Guard |
+|---|---|---|---|
+| `searchEvidenceReels` | read | `{ query?: string ≤ 80, status?: NOMINAL\|MARGINAL\|DESYNC, limit?: 1–10 }` | sanitized text only |
+| `getDossier` | read | `{ slug: /^[a-z0-9-]{1,64}$/ }` | — |
+| `getTrackerSummary` | read | `{}` | — |
+| `signPetition` | **write** | `{ slug }` | signed-in user + `requestUserInteraction` consent dialog |
+| `draftFanReaction` | **write** | `{ matchId, text ≤ 140 }` | prompt-injection filter + signed-in user + consent dialog |
+- Every tool result passes `sanitizeText`; text the agent writes passes `checkInjection` before any request.
+- The browser exposes tools through `document.modelContext` / `navigator.modelContext`; in dev only, `window.__webmcp` is a shim.
+- `/llms.txt` describes the tools for crawlers and agents; it never contains endpoints that need a secret.
+
+### Developer QA MCP server (`packages/mcp-audit`, stdio, MCP SDK v2)
+| Tool | Kind | Limits |
+|---|---|---|
+| `scan_env_secrets` | read | only under `SCAN_ROOT` (default: repo root); secrets are masked; `secret-allowlist.json` holds reviewed fingerprints |
+| `audit_wcag_route` | read | only origins in `AUDIT_ALLOWED_ORIGINS`; axe WCAG 2.2 AA tags |
+| `propose_a11y_patch` | **write** | only files under `PATCH_ROOT` (default `.sandbox/broken-page`); returns a diff; applied only with a human-approved HMAC token |
+- The agent (`npm run agent -w @s3t-pulse/mcp-audit`) is a `ToolLoopAgent` with `stopWhen: isStepCount(15)` and
+  `toolApproval: { propose_a11y_patch: 'user-approval' }`. The Gemini key lives only in `packages/mcp-audit/.env`.
