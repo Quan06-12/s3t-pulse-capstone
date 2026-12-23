@@ -1,0 +1,111 @@
+# Bonus A3: automated PR review through a stateless Streamable HTTP MCP endpoint (spec 2026-07-28).
+#
+# Zero-trust guardrails (slide 38):
+#  01 Secret isolation: `pull_request` (never `pull_request_target`), so GitHub gives fork PRs no secrets
+#     and a read-only token. The Gemini key is only present for branches of this repository.
+#  02 Origin defense: the MCP endpoint binds 127.0.0.1 and answers 403 to any Origin not on its allowlist.
+#  03 Read-only agent: the endpoint does not even register the mutating tool; the review job has
+#     `contents: read` only; the comment job can write a PR comment and nothing else. No job can push,
+#     approve or merge. Branch protection on `main` requires a human approval.
+name: PR review (MCP)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      MCP_HTTP_PORT: '8787'
+      AUDIT_ALLOWED_ORIGINS: http://127.0.0.1:4173
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install headless Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+        working-directory: packages/mcp-audit
+
+      - name: Build the preview
+        run: npm run build -w @s3t-pulse/web
+
+      - name: Start the preview and the read-only MCP endpoint (127.0.0.1 only)
+        run: |
+          (cd apps/web && npx vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &)
+          (npm run mcp:http -w @s3t-pulse/mcp-audit > "$RUNNER_TEMP/mcp.log" 2>&1 &)
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4173/ > /dev/null && \
+            [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8787/mcp)" = "403" ] && exit 0
+            sleep 1
+          done
+          echo "preview or MCP endpoint did not start"; cat "$RUNNER_TEMP/preview.log" "$RUNNER_TEMP/mcp.log"; exit 1
+
+      - name: Review (MCP tools over Streamable HTTP, optional Gemini summary)
+        id: review
+        continue-on-error: true
+        run: npm run review -w @s3t-pulse/mcp-audit -- "$RUNNER_TEMP/review.md"
+        env:
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          # Empty for fork PRs: GitHub does not pass repository secrets to them.
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+
+      - name: Publish the review on the run page
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/review.md" ]; then cat "$RUNNER_TEMP/review.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          echo '<details><summary>MCP endpoint log</summary>' >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"; sed 's/^/    /' "$RUNNER_TEMP/mcp.log" >> "$GITHUB_STEP_SUMMARY"
+          echo '</details>' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-review
+          path: ${{ runner.temp }}/review.md
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Fail the check on blocking findings
+        if: steps.review.outcome != 'success'
+        run: exit 1
+
+  comment:
+    needs: review
+    # Same-repository PRs only: a fork's token is read-only, and its review stays on the run page.
+    if: always() && needs.review.result != 'cancelled' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-review
+
+      - name: Post or update the review comment
+        run: |
+          if [ ! -f review.md ]; then echo "no review produced"; exit 0; fi
+          gh pr comment "$PR" --repo "$REPO" --body-file review.md --edit-last --create-if-none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}

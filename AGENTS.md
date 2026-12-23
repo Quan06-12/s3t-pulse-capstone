@@ -52,5 +52,12 @@ Rules for AI coding agents (Claude, Copilot, Cursor, the in-repo MCP QA agent) w
 | `scan_env_secrets` | read | only under `SCAN_ROOT` (default: repo root); secrets are masked; `secret-allowlist.json` holds reviewed fingerprints |
 | `audit_wcag_route` | read | only origins in `AUDIT_ALLOWED_ORIGINS`; axe WCAG 2.2 AA tags |
 | `propose_a11y_patch` | **write** | only files under `PATCH_ROOT` (default `.sandbox/broken-page`); returns a diff; applied only with a human-approved HMAC token |
+- The same tools are served over **Streamable HTTP** (spec 2026-07-28, `npm run mcp:http`) for the PR reviewer:
+  stateless `POST /mcp` on 127.0.0.1 only; Origin and Host must be on the allowlist (else 403), `MCP-Protocol-Version`
+  must be `2026-07-28` and `Mcp-Method` one of discover/list/call/ping. This endpoint is **read-only**:
+  `propose_a11y_patch` is not registered there.
+- `.github/workflows/pr-review.yml` runs it on every PR to `main`: axe + LCP/CLS on a preview build, secret scan,
+  optional Gemini summary (Interactions API, at most 6 steps, read-only tools only), one Markdown review comment.
+  The workflow cannot push, approve or merge; a human maintainer approves every merge.
 - The agent (`npm run agent -w @s3t-pulse/mcp-audit`) is a `ToolLoopAgent` with `stopWhen: isStepCount(15)` and
   `toolApproval: { propose_a11y_patch: 'user-approval' }`. The Gemini key lives only in `packages/mcp-audit/.env`.
