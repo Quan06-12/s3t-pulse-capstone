@@ -88,6 +88,7 @@ Problems that were not caused by an AI tool are kept separately under **Environm
 | CAP-21 | Vercel env vars | Production web called `http://localhost:5003` | The `VITE_API_BASE_URL` line pasted from `.env.local` replaced the production value; Vercel had saved it as **Secret**, which cannot be edited for `VITE_*` names or switched to Config | Variable deleted and re-created as **Config** with the Render URL, then redeployed |
 | CAP-22 | Branch order (A4 → M4) | `feat/m4` showed 35/58 web tests | `feat/m4` was branched before PR #2 (A4) was merged | Merged PR #2, then `git merge origin/main` into `feat/m4` |
 | CAP-23 | First Render deploy | Start-up failed: `GOOGLE_APPLICATION_CREDENTIALS: service-account file not found` | The Firebase service account is a Render **Secret File**, added after the Blueprint was created (expected) | Added `firebase-service-account.json` as a Secret File and redeployed |
+| CAP-24 | Render env vars | Production cover upload failed: `Cloudinary rejected the upload (HTTP 401)` | `CLOUDINARY_API_KEY` on Render was pasted without its first digit; Cloudinary's `X-Cld-Error: Invalid api_key …` header named the bad key | Value corrected from `apps/api/.env`, redeployed; upload and live cover update checked in two browsers |
 
 ### CAP-02 — Missing Rolldown native binding after `npm ci`
 1. **Symptom:** Vitest and Vite stopped at startup with `Cannot find native binding`. `npm audit` failed in the
