@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
+import { broadcastSignatureCount } from '../lib/realtime.js';
 import { currentUser, verifyFirebaseToken } from '../middleware/auth.js';
 import { DossierModel } from '../models/Dossier.js';
 import { SignatureModel } from '../models/Signature.js';
@@ -37,6 +38,19 @@ dossiersRouter.get('/:id', async (req, res) => {
   res.json(doc);
 });
 
+// GET /api/dossiers/:id/signature  (Bearer token required) -> { signed } for the current user,
+// so the page can show "already signed" on load instead of after a second click.
+dossiersRouter.get('/:id/signature', verifyFirebaseToken, async (req, res) => {
+  const id = IdSchema.safeParse(req.params.id);
+  if (!id.success) {
+    res.status(400).json({ error: 'Invalid dossier id' });
+    return;
+  }
+  const { uid } = currentUser(req);
+  const signed = Boolean(await SignatureModel.exists({ dossierSlug: id.data, uid }));
+  res.json({ signed });
+});
+
 // POST /api/dossiers/:id/sign  (Bearer token required)  body: { clientRequestId }
 // 201 first signature, 200 already signed (count unchanged), 400 bad id/body, 401 no token, 404 no dossier.
 dossiersRouter.post('/:id/sign', verifyFirebaseToken, async (req, res) => {
@@ -67,6 +81,8 @@ dossiersRouter.post('/:id/sign', verifyFirebaseToken, async (req, res) => {
       ).lean();
       return updated?.signatureCount ?? 0;
     });
+    // Only after the transaction committed: listeners never see a count that was rolled back.
+    broadcastSignatureCount(slug, signatureCount);
     res.status(201).json({ signed: true, alreadySigned: false, signatureCount });
   } catch (err) {
     // E11000 duplicate key: this user (or this exact request) already signed. Not an error for the
