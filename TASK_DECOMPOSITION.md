@@ -22,9 +22,18 @@
 | 7 | Accessible shell: tokens (dark/light), landmarks, skip link, `@container` header, `<dialog>` drawer, code-split routes | `styles/*`, `components/layout/*`, `routes.tsx`, `App.tsx` | axe 0 (desktop/mobile, both themes), Esc closes drawer, `g t` navigates |
 | 8 | Docs | `README.md`, `AGENTS.md`, this file, `COMMIT_HISTORY.md`, `AI_FAILURE_AUDIT.md` | — |
 
-## M2 — Media & Feeds (planned)
-Reels + recoil HUD, dossiers API, petition `$inc` with idempotency, signed Cloudinary upload, Man Dan FC tracker
-(from Lab 6 HW3), Pusher Change Streams for both tracks.
+## M2 — Media & Feeds (done)
+
+| # | Task | Files | Check |
+|---|---|---|---|
+| 1 | Dossier model, list/detail routes (400 bad id, 404), seed | `models/Dossier.ts`, `routes/dossiers.ts`, `scripts/seed.ts` | `curl`: 200 / 200 / 400 / 404 |
+| 2 | Dossier page from the API: Zod schema, 404 as "not found", retry on network errors | `lib/dossierApi.ts`, `pages/DossierPage.tsx` | 5 tests; API stopped → **Try again** works |
+| 3 | Petition: one signature per user, `clientRequestId` replay, signature + `$inc` in one transaction; Firebase sign-in dialog | `models/Signature.ts`, `state/AuthProvider.tsx`, `components/dossier/PetitionCard.tsx` | 0 → 1, second click "already signed", DB count 1 |
+| 4 | Live counts over Pusher (after commit only), signed status on load | `lib/realtime.ts` (api + web), `hooks/useLiveSignatureCount.ts` | Two browsers: 1 → 2 without reload |
+| 5 | Admin cover image: signed direct upload to Cloudinary, owned-URL check, resized delivery | `lib/cloudinary.ts`, `routes/covers.ts`, `components/dossier/CoverUploadForm.tsx` | Upload with progress; non-admin 403; `.gif` rejected |
+| 6 | Evidence reels + recoil HUD (Lab 5 HW1), URL filters, no autoplay with reduced motion | `models/Reel.ts`, `routes/reels.ts`, `components/reels/*`, `pages/ReelsPage.tsx` | 4 tests; NOMINAL / MARGINAL / DESYNC seen; filter survives F5 |
+| 7 | Man Dan FC tracker (Lab 6 HW3): league logic, admin results, 24 h reactions, Change Streams → Pusher | `lib/league.ts`, `changeStream.ts`, `routes/tracker|matches|reactions.ts`, `components/tracker/*` | 18 API + 10 web tests; record 0–3 → both browsers 4 → 5, undo → 4; axe 0 |
+| 8 | HTTP contract tests (validation, 401 on every write, 413, CORS) and docs | `apps/api/src/__tests__/routes.test.ts`, `vitest.config.ts`, docs | 13 tests, no database needed |
 
 ## M3 — Dual-Agent Integration (planned)
 WebMCP tools gated by `requestUserInteraction`, `/llms.txt`, injection guard; MCP Server v2 + ToolLoopAgent

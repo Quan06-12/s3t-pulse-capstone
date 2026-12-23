@@ -17,7 +17,7 @@ bounded by `stopWhen` and human approval.
 | Milestone (slide 43) | Scope | Status |
 |---|---|---|
 | M1 Core Foundations | npm workspaces, TS strict, React 19 + React Router v7, split context + pure reducer, accessible shell, Express 5 API scaffold | Done |
-| M2 Media & Feeds | Reels + HUD, dossiers, petition `$inc`, signed Cloudinary upload, Man Dan FC tracker, Pusher Change Streams | Planned |
+| M2 Media & Feeds | Reels + HUD, dossiers, petition `$inc`, signed Cloudinary upload, Man Dan FC tracker, Pusher Change Streams | Done |
 | M3 Dual-Agent Integration | WebMCP tools with `requestUserInteraction`, `/llms.txt`, MCP Server v2 + ToolLoopAgent | Planned |
 | M4 CI/CD & Hardening | `ci.yml`, Playwright + axe, Sentry Core Web Vitals, live deploy, Lighthouse ≥ 95, audit | Planned |
 
@@ -54,7 +54,8 @@ s3t-pulse-capstone/
 npm install                       # one lock file for every workspace
 npm run typecheck; npm run lint; npm test
 npm run dev:web                   # http://localhost:5173
-copy apps\api\.env.example apps\api\.env   # Atlas URI (database s3t_pulse), Pusher, ADMIN_UIDS, service account
+copy apps\api\.env.example apps\api\.env   # Atlas URI (database s3t_pulse), Pusher, Cloudinary, ADMIN_UIDS, service account
+npm run seed -w @s3t-pulse/api    # demo dossiers, reels and season (clears petition signatures)
 npm run dev:api                   # http://localhost:5003/api/health
 ```
 

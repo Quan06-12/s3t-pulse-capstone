@@ -11,6 +11,12 @@ Problems that were not caused by an AI tool are kept separately under **Environm
 | CAP-01 | M1 workspace setup | API pinned TypeScript 7 while the web app used TypeScript 6; npm hoisted TS 7 to the root and `eslint .` crashed (`Cannot read properties of undefined (reading 'Intrinsic')`) | Medium | One TypeScript major (`~6.0.3`) in every workspace; rule added to AGENTS.md | Fixed before delivery |
 | CAP-03 | M1 app shell (`shell.css`) | Inline-nav breakpoint set at `760px`; at ~960px the brand, nav links and theme button wrapped onto two lines | Low | Breakpoint raised to `1000px`; `white-space: nowrap` on brand, nav links and header buttons | Fixed, checked by resizing the window |
 | CAP-04 | API startup (`server.ts`) | A failed MongoDB connection at startup was left unhandled, so Node printed the whole driver error object (hostnames, replica-set topology, TLS errors, stack traces), breaking rule W11 | Medium | `connectDb()` wrapped in `try/catch`; logs `name: message` only, then `process.exit(1)` | Fixed, verified with a real failed connection |
+| CAP-06 | M2 dossier list (`routes/dossiers.ts`) | `sort({ createdAt: -1 })` alone: the seed inserts all dossiers in the same millisecond, so the "newest first" order was undefined (the API returned oldest first) | Low | Tie-break on `_id`: `sort({ createdAt: -1, _id: -1 })` | Fixed before commit, checked with `curl` (case-003 → 001) |
+| CAP-07 | M2 manual test commands | `curl.exe ... -d "{\"clientRequestId\":...}"` for Windows PowerShell 5.1, which does not pass `\"` through to native programs; curl got a broken body (`URL rejected: Found a backslash`) | Low | JSON body written to a file and sent with `--data-binary "@sign-body.json"` | Fixed, the 401 checks then ran as expected |
+| CAP-08 | M2 Cloudinary setup instructions | Told the user to append `CLOUDINARY_*` lines from HW1 to `apps/api/.env` without first checking the file; it already had them (from HW3), so two keys were duplicated and could have mixed two Cloudinary accounts | Medium | Removed the two appended lines; listed variable names to confirm each appears once | Fixed; signed uploads then worked |
+| CAP-09 | M2 reels (`reels.css`) | `object-fit: cover` on landscape evidence clips in a portrait card cropped both sides of every frame and hid burned-in text | Medium | `object-fit: contain`: evidence is shown whole, with letterboxing | Fixed in `f33a752`, checked in the browser |
+| CAP-10 | M2 petition card (`PetitionCard.tsx`) | First draft reset state with `setState` directly inside an effect when the signed-in user changed; `react-hooks/set-state-in-effect` failed lint | Low | Sign controls moved into a child keyed by `uid`, so React resets the state; the effect only reads the API | Fixed before delivery (lint run in the sandbox) |
+| CAP-11 | M2 Atlas connection diagnosis | Stated that Cloudflare WARP was the cause of the failed MongoDB connection; turning WARP off did not fix it. The real cause was the Atlas IP Access List (CAP-05) | Medium | Checked the Atlas Network Access page instead of guessing; added `0.0.0.0/0` | Corrected; lesson recorded in CAP-05 |
 
 ### CAP-01 — Mixed TypeScript majors in one workspace
 1. **Prompt:** "Scaffold the monorepo: API from Lab 6 HW3, web app from the HW3 client."
@@ -43,6 +49,16 @@ Problems that were not caused by an AI tool are kept separately under **Environm
    - **After:** one line, `[mongo] could not connect: MongooseServerSelectionError: ...`, then the process stops.
 5. **Lesson:** Error-logging rules have to cover every entry point (startup, scripts, background jobs), not only
    HTTP handlers.
+
+### CAP-06 – CAP-11 (M2) in short
+- **CAP-06:** a sort key that is not unique is not an order. Every "newest first" query now ends with `_id`.
+- **CAP-07:** test commands are part of the deliverable. Commands for this repo assume Windows PowerShell 5.1;
+  JSON bodies go through a file, never `\"` escapes.
+- **CAP-08:** read a config file before telling anyone to append to it. Only variable *names* are listed, never values.
+- **CAP-09:** for evidence media, never crop. The HUD overlays the frame; it must not replace part of it.
+- **CAP-10:** "reset state when X changes" is a `key`, not an effect.
+- **CAP-11:** a plausible network theory (WARP's shared exit IP) was presented as the cause before it was tested.
+  The test (WARP off, same error) disproved it within one step. Diagnose from the service's own settings first.
 
 ## Environment incidents (not AI-caused)
 
