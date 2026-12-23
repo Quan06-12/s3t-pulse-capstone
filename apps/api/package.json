@@ -2,21 +2,32 @@
   "name": "@s3t-pulse/api",
   "version": "1.0.0",
   "private": true,
-  "description": "S3T Pulse API: Express 5 + Mongoose 9 + Firebase Bearer guard + Pusher Change Streams",
+  "description": "S3T Pulse API: Express 5 + Mongoose 9 (content) + Prisma 7 / Neon Postgres (RBAC, audit log) + Firebase Bearer guard + Pusher",
   "type": "module",
   "scripts": {
+    "predev": "prisma generate",
     "dev": "tsx watch src/server.ts",
+    "prestart": "prisma generate",
     "start": "tsx src/server.ts",
+    "pretypecheck": "prisma generate",
     "typecheck": "tsc --noEmit",
     "seed": "tsx src/scripts/seed.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "db:seed": "tsx src/scripts/seedRbac.ts",
+    "pretest": "prisma generate",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "cloudinary": "^2.12.0",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "firebase-admin": "^14.6.0",
     "mongoose": "^9.13.6",
+    "pg": "^8.23.1",
     "pusher": "^5.3.4",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
@@ -25,6 +36,8 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }

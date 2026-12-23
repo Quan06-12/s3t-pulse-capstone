@@ -22,3 +22,6 @@ test-results/
 .DS_Store
 Thumbs.db
 *.log
+
+# Prisma client, generated from apps/api/prisma/schema.prisma (npm run db:generate)
+apps/api/src/generated/

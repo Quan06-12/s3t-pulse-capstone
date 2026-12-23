@@ -19,5 +19,9 @@
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "mysql2": "^3.26.7"
   }
 }
