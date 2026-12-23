@@ -1,0 +1,336 @@
+/* Man Dan FC tracker (ported from Lab 6 HW3). Every colour cue (crisis, W/D/L, 2nd-from-bottom
+   line) also has text, so nothing relies on colour alone. Badge fills stay light with dark ink in
+   both themes; crisis text/borders use the theme's --danger so they keep AA contrast. */
+.tracker {
+  --win: #7ee2a8;
+  --draw: #c9ced8;
+  --loss: #ff9b9b;
+  --crisis: var(--danger);
+  --badge-ink: #10131a;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.section-title {
+  font-size: 1.25rem;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.tracker fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tracker .field select,
+.tracker .field textarea {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.tracker .field textarea {
+  resize: vertical;
+}
+
+.panel,
+.hero__card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.stack {
+  display: grid;
+  gap: var(--gap);
+}
+
+.split {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 640px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hero__card--crisis {
+  border-color: var(--crisis);
+  box-shadow: inset 4px 0 0 var(--crisis);
+}
+
+.hero__label {
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hero__value {
+  margin: 0.25rem 0 0;
+  font-size: clamp(3rem, 10vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__caption {
+  margin: 0.5rem 0 0.25rem;
+  font-weight: 600;
+}
+
+/* ---------- Table ---------- */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.standings {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings th,
+.standings td {
+  padding: 0.5rem 0.4rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.standings thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.standings .standings__team {
+  text-align: left;
+  font-weight: 400;
+}
+
+.standings abbr {
+  text-decoration: none;
+}
+
+.standings__row--focus {
+  background: var(--surface-2);
+}
+
+.standings__row--focus > * {
+  border-top: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+.standings__row--line > * {
+  border-bottom: 2px dashed var(--crisis);
+}
+
+.tag {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--crisis);
+  color: var(--crisis);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.form {
+  display: flex;
+  justify-content: center;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.form__item,
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  color: var(--badge-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.form__item--W,
+.badge--W {
+  background: var(--win);
+}
+
+.form__item--D,
+.badge--D {
+  background: var(--draw);
+}
+
+.form__item--L,
+.badge--L {
+  background: var(--loss);
+}
+
+/* ---------- Recent results ---------- */
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.results__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6rem;
+  align-items: center;
+}
+
+.results__item .muted {
+  grid-column: 2;
+  font-size: 0.85rem;
+}
+
+/* ---------- Reactions ---------- */
+.reactions {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.reaction {
+  scroll-snap-align: start;
+  flex: 0 0 min(260px, 80%);
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.9rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border-top: 4px solid var(--accent);
+}
+
+.reaction--furious,
+.reaction--heartbroken {
+  border-top-color: var(--loss);
+}
+
+.reaction--hopeful {
+  border-top-color: var(--win);
+}
+
+.reaction__mood {
+  margin: 0;
+  font-weight: 700;
+}
+
+.reaction__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reaction__meta {
+  font-size: 0.85rem;
+}
+
+/* ---------- Forms ---------- */
+legend {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+.moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mood-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--target);
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.mood-option input {
+  width: auto;
+  min-height: 0;
+  accent-color: var(--accent);
+}
+
+.mood-option:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.mood-option:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.grid-2 {
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 560px) {
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin[open] summary {
+  margin-bottom: var(--gap);
+}
