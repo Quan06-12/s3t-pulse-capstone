@@ -29,11 +29,11 @@ jobs:
       MCP_HTTP_PORT: '8787'
       AUDIT_ALLOWED_ORIGINS: http://127.0.0.1:4173
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -76,7 +76,7 @@ jobs:
           echo '' >> "$GITHUB_STEP_SUMMARY"; sed 's/^/    /' "$RUNNER_TEMP/mcp.log" >> "$GITHUB_STEP_SUMMARY"
           echo '</details>' >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: pr-review
@@ -97,7 +97,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pr-review
 

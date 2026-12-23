@@ -1,0 +1,51 @@
+# Render Blueprint for the S3T Pulse API (M4). Secrets are NOT here: every `sync: false` value is
+# typed into the Render dashboard once, and the Firebase service account is a Secret File.
+services:
+  - type: web
+    name: s3t-pulse-api
+    runtime: node
+    region: singapore # same region as Neon (aws-ap-southeast-1) and MongoDB Atlas
+    plan: free
+    branch: main
+    rootDir: .
+    # --include=dev: NODE_ENV=production would make npm skip devDependencies (prisma, typescript)
+    buildCommand: npm ci --include=dev && npm run db:generate -w @s3t-pulse/api && npm run db:migrate -w @s3t-pulse/api
+    startCommand: npm run start -w @s3t-pulse/api
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      # Comma-separated web origins allowed by CORS, e.g. https://s3t-pulse.vercel.app
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      # Secret File named firebase-service-account.json (Render mounts it under /etc/secrets)
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+      - key: PUSHER_APP_ID
+        sync: false
+      - key: PUSHER_KEY
+        sync: false
+      - key: PUSHER_SECRET
+        sync: false
+      - key: PUSHER_CLUSTER
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      # Neon: pooled URL for the app, direct URL for `prisma migrate deploy` in the build
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: ADMIN_UIDS
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

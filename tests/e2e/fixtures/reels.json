@@ -1,0 +1,10 @@
+{
+  "items": [
+    { "slug": "himass-grand-final-pov", "title": "Himass Grand Final Handcam POV", "playerTag": "Himass", "stage": "Grand Final", "zone": "VN",
+      "videoUrl": "/videos/sample-1.mp4", "recordedAt": "2026-09-23T14:00:00.000Z", "telemetry": { "fps": 60, "verticalRecoilDeg": 13.8, "syncOffsetMs": 0 } },
+    { "slug": "tanvuu-playoffs-burst", "title": "TanVuu Playoffs Long-Range Burst", "playerTag": "TanVuu", "stage": "Playoffs", "zone": "SEA",
+      "videoUrl": "/videos/sample-2.mp4", "recordedAt": "2026-09-23T08:00:00.000Z", "telemetry": { "fps": 57.2, "verticalRecoilDeg": 15.1, "syncOffsetMs": 22 } },
+    { "slug": "himass-group-stage-reupload", "title": "Himass Group Stage Re-upload (frame drops)", "playerTag": "Himass", "stage": "Group Stage", "zone": "KR",
+      "videoUrl": "/videos/sample-3.mp4", "recordedAt": "2026-09-23T03:00:00.000Z", "telemetry": { "fps": 48.5, "verticalRecoilDeg": 16.4, "syncOffsetMs": 61 } }
+  ]
+}

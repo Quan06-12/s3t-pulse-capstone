@@ -1,0 +1,83 @@
+# M4: required checks for every pull request to main (and every push to main).
+#  verify - typecheck, lint and unit tests of all workspaces, plus the Postgres RBAC/audit integration
+#           tests against a throwaway Postgres 18 service (the migration SQL is applied first).
+#  e2e    - Playwright + axe (WCAG 2.2 AA) on the production build, desktop and mobile, both themes,
+#           served with the production security headers (vercel.json) and a mocked API.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Apply the migrations to the throwaway Postgres
+        run: |
+          for f in apps/api/prisma/migrations/*/migration.sql; do
+            psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres -f "$f"
+          done
+      - name: Install headless Chromium (mcp-audit's audit_wcag_route test opens a real browser)
+        run: npx playwright install --with-deps chromium
+        working-directory: packages/mcp-audit
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Unit + integration tests
+        run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+      - name: Production build
+        run: npm run build -w @s3t-pulse/web
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install headless Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - name: Playwright + axe
+        run: npm run e2e -w @s3t-pulse/e2e
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report
+          retention-days: 7
