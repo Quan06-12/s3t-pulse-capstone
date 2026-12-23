@@ -8,7 +8,9 @@ export default function NotFoundPage() {
       <h1 className="page-title">Page not found</h1>
       <p>There is nothing at this address.</p>
       <p>
-        <Link to="/">Back to the home page</Link>
+        <Link to="/" className="target">
+          Back to the home page
+        </Link>
       </p>
     </>
   );

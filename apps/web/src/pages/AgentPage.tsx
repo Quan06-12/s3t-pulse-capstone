@@ -22,7 +22,9 @@ export default function AgentPage() {
         only runs after you choose <strong>Allow once</strong>.
       </p>
       <p className="muted">
-        Runtime: {RUNTIME_LABEL[kind]}. Machine-readable summary: <a href="/llms.txt">/llms.txt</a>
+        Runtime: {RUNTIME_LABEL[kind]}. Machine-readable summary: <a href="/llms.txt" className="target">
+          /llms.txt
+        </a>
       </p>
 
       <section aria-labelledby="tools-title" className="agent-card">
