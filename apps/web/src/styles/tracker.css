@@ -334,3 +334,24 @@ legend {
 .admin[open] summary {
   margin-bottom: var(--gap);
 }
+
+/* ---------- Bonus A1: optimistic / offline cards ---------- */
+.reaction--local {
+  border-top-style: dashed;
+}
+
+.sync-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--text);
+}
+
+.sync-badge--pending {
+  background: var(--surface);
+}

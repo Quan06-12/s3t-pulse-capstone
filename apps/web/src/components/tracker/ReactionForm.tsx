@@ -1,33 +1,36 @@
-import { useId, useRef, useState, type FormEvent } from 'react';
-import { postReaction } from '../../lib/trackerApi';
+import { useId, useRef, useState, useTransition, type FormEvent } from 'react';
+import type { SendOutcome } from '../../hooks/useReactionOutbox';
+import type { ReactionPayload } from '../../lib/reactionSync';
 import { MOOD_LABEL } from '../../lib/trackerText';
 import { fieldErrors } from '../../lib/authSchemas';
-import { MOODS, ReactionInputSchema, type Mood, type Reaction, type TeamMatch } from '../../lib/trackerSchemas';
+import { MOODS, ReactionInputSchema, type Mood, type TeamMatch } from '../../lib/trackerSchemas';
 
 interface ReactionFormProps {
   signedIn: boolean;
   team: string;
   matches: TeamMatch[];
-  onPosted: (r: Reaction) => void;
+  /** Shows the optimistic card and sends (or queues) the reaction. Runs inside a transition. */
+  onSend: (payload: ReactionPayload) => Promise<SendOutcome>;
 }
 
 const MAX = 140;
 
 // One idempotency key per reaction: a double-click or a retry after a network error re-sends the
-// same key, so the server returns the first story instead of posting it twice.
-export function ReactionForm({ signedIn, team, matches, onPosted }: ReactionFormProps) {
+// same key, so the server returns the first story instead of posting it twice. The send runs in a
+// React 19 async transition: the optimistic card shows at once and isPending replaces a busy flag.
+export function ReactionForm({ signedIn, team, matches, onSend }: ReactionFormProps) {
   const id = useId();
   const [matchId, setMatchId] = useState(matches[0]?.id ?? '');
   const [mood, setMood] = useState<Mood>('heartbroken');
   const [text, setText] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
+  const [busy, startTransition] = useTransition();
   const [done, setDone] = useState('');
   const requestId = useRef<string | null>(null);
 
   const selected = matchId || matches[0]?.id || '';
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
     setDone('');
@@ -37,18 +40,18 @@ export function ReactionForm({ signedIn, team, matches, onPosted }: ReactionForm
       return;
     }
     setErrors({});
-    setBusy(true);
     requestId.current ??= crypto.randomUUID();
-    try {
-      onPosted(await postReaction({ clientRequestId: requestId.current, ...parsed.data }));
-      requestId.current = null; // next reaction gets a new key
-      setText('');
-      setDone('Reaction posted.');
-    } catch (err) {
-      setErrors({ form: err instanceof Error ? err.message : 'Could not post the reaction' });
-    } finally {
-      setBusy(false);
-    }
+    const payload = { clientRequestId: requestId.current, ...parsed.data };
+    startTransition(async () => {
+      try {
+        const outcome = await onSend(payload);
+        requestId.current = null; // next reaction gets a new key
+        setText('');
+        setDone(outcome === 'posted' ? 'Reaction posted.' : 'You are offline. The reaction is saved on this device and will sync when you are back online.');
+      } catch (err) {
+        setErrors({ form: err instanceof Error ? err.message : 'Could not post the reaction' });
+      }
+    });
   }
 
   if (!signedIn) {
