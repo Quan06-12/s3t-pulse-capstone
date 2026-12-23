@@ -1,0 +1,261 @@
+{
+  "team": "Man Dan FC",
+  "currentLosingStreak": 4,
+  "longestLosingStreak": 4,
+  "played": 8,
+  "position": 9,
+  "previousPosition": 8,
+  "positionDelta": -1,
+  "secondFromBottom": {
+    "team": "Man Dan FC",
+    "position": 9,
+    "points": 5
+  },
+  "pointsGapToSecondFromBottom": 0,
+  "isSecondFromBottom": true,
+  "recent": [
+    {
+      "id": "000000000000000000000024",
+      "matchday": 8,
+      "playedAt": "2026-12-22T12:30:00.000Z",
+      "opponent": "Hanoi Harbour",
+      "venue": "away",
+      "goalsFor": 1,
+      "goalsAgainst": 3,
+      "outcome": "L"
+    },
+    {
+      "id": "00000000000000000000001f",
+      "matchday": 7,
+      "playedAt": "2026-12-15T12:30:00.000Z",
+      "opponent": "Thu Duc United",
+      "venue": "home",
+      "goalsFor": 1,
+      "goalsAgainst": 3,
+      "outcome": "L"
+    },
+    {
+      "id": "00000000000000000000001a",
+      "matchday": 6,
+      "playedAt": "2026-12-08T12:30:00.000Z",
+      "opponent": "Mekong Rovers",
+      "venue": "away",
+      "goalsFor": 1,
+      "goalsAgainst": 3,
+      "outcome": "L"
+    },
+    {
+      "id": "000000000000000000000015",
+      "matchday": 5,
+      "playedAt": "2026-12-01T12:30:00.000Z",
+      "opponent": "Da Lat Highlanders",
+      "venue": "home",
+      "goalsFor": 1,
+      "goalsAgainst": 2,
+      "outcome": "L"
+    },
+    {
+      "id": "000000000000000000000010",
+      "matchday": 4,
+      "playedAt": "2026-11-24T12:30:00.000Z",
+      "opponent": "Hue Imperials",
+      "venue": "away",
+      "goalsFor": 1,
+      "goalsAgainst": 1,
+      "outcome": "D"
+    }
+  ],
+  "standings": [
+    {
+      "position": 1,
+      "team": "Hanoi Harbour",
+      "played": 8,
+      "won": 7,
+      "drawn": 1,
+      "lost": 0,
+      "goalsFor": 17,
+      "goalsAgainst": 4,
+      "goalDiff": 13,
+      "points": 22,
+      "form": [
+        "W",
+        "W",
+        "W",
+        "W",
+        "D"
+      ]
+    },
+    {
+      "position": 2,
+      "team": "Can Tho Riverside",
+      "played": 8,
+      "won": 4,
+      "drawn": 3,
+      "lost": 1,
+      "goalsFor": 14,
+      "goalsAgainst": 10,
+      "goalDiff": 4,
+      "points": 15,
+      "form": [
+        "W",
+        "W",
+        "D",
+        "D",
+        "W"
+      ]
+    },
+    {
+      "position": 3,
+      "team": "Thu Duc United",
+      "played": 8,
+      "won": 4,
+      "drawn": 2,
+      "lost": 2,
+      "goalsFor": 11,
+      "goalsAgainst": 9,
+      "goalDiff": 2,
+      "points": 14,
+      "form": [
+        "L",
+        "W",
+        "W",
+        "D",
+        "W"
+      ]
+    },
+    {
+      "position": 4,
+      "team": "Da Lat Highlanders",
+      "played": 8,
+      "won": 4,
+      "drawn": 1,
+      "lost": 3,
+      "goalsFor": 12,
+      "goalsAgainst": 9,
+      "goalDiff": 3,
+      "points": 13,
+      "form": [
+        "W",
+        "W",
+        "L",
+        "W",
+        "L"
+      ]
+    },
+    {
+      "position": 5,
+      "team": "Mekong Rovers",
+      "played": 8,
+      "won": 3,
+      "drawn": 3,
+      "lost": 2,
+      "goalsFor": 12,
+      "goalsAgainst": 11,
+      "goalDiff": 1,
+      "points": 12,
+      "form": [
+        "L",
+        "L",
+        "W",
+        "D",
+        "W"
+      ]
+    },
+    {
+      "position": 6,
+      "team": "Saigon Strikers",
+      "played": 8,
+      "won": 3,
+      "drawn": 2,
+      "lost": 3,
+      "goalsFor": 13,
+      "goalsAgainst": 10,
+      "goalDiff": 3,
+      "points": 11,
+      "form": [
+        "W",
+        "L",
+        "D",
+        "W",
+        "D"
+      ]
+    },
+    {
+      "position": 7,
+      "team": "Hue Imperials",
+      "played": 8,
+      "won": 2,
+      "drawn": 2,
+      "lost": 4,
+      "goalsFor": 10,
+      "goalsAgainst": 13,
+      "goalDiff": -3,
+      "points": 8,
+      "form": [
+        "L",
+        "W",
+        "L",
+        "D",
+        "D"
+      ]
+    },
+    {
+      "position": 8,
+      "team": "Nha Trang Coast",
+      "played": 8,
+      "won": 2,
+      "drawn": 1,
+      "lost": 5,
+      "goalsFor": 7,
+      "goalsAgainst": 13,
+      "goalDiff": -6,
+      "points": 7,
+      "form": [
+        "W",
+        "L",
+        "W",
+        "L",
+        "L"
+      ]
+    },
+    {
+      "position": 9,
+      "team": "Man Dan FC",
+      "played": 8,
+      "won": 1,
+      "drawn": 2,
+      "lost": 5,
+      "goalsFor": 9,
+      "goalsAgainst": 16,
+      "goalDiff": -7,
+      "points": 5,
+      "form": [
+        "L",
+        "L",
+        "L",
+        "L",
+        "D"
+      ]
+    },
+    {
+      "position": 10,
+      "team": "Vung Tau Mariners",
+      "played": 8,
+      "won": 1,
+      "drawn": 1,
+      "lost": 6,
+      "goalsFor": 8,
+      "goalsAgainst": 18,
+      "goalDiff": -10,
+      "points": 4,
+      "form": [
+        "L",
+        "L",
+        "L",
+        "L",
+        "L"
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-23T18:34:35.151Z"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@s3t-pulse/e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "S3T Pulse end-to-end checks: Playwright + axe (WCAG 2.2 AA) on a production build with a mocked API",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "typescript": "~6.0.3"
+  }
+}
