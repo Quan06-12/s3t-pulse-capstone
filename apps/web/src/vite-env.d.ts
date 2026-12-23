@@ -1,9 +1,13 @@
 /// <reference types="vite/client" />
 
 // Typed client env. Only public VITE_* values live here; secrets never reach the browser bundle.
-// More keys (Firebase, Pusher, Sentry) are added with the features that need them.
+// Firebase web config is public by design: the API verifies every ID token server-side.
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL: string;
+  readonly VITE_FIREBASE_API_KEY: string;
+  readonly VITE_FIREBASE_AUTH_DOMAIN: string;
+  readonly VITE_FIREBASE_PROJECT_ID: string;
+  readonly VITE_FIREBASE_APP_ID: string;
 }
 
 interface ImportMeta {
