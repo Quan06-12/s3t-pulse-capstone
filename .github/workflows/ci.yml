@@ -31,10 +31,10 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -44,6 +44,9 @@ jobs:
           for f in apps/api/prisma/migrations/*/migration.sql; do
             psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres -f "$f"
           done
+      - name: Install headless Chromium (mcp-audit's audit_wcag_route test opens a real browser)
+        run: npx playwright install --with-deps chromium
+        working-directory: packages/mcp-audit
       - run: npm run typecheck
       - run: npm run lint
       - name: Unit + integration tests
@@ -57,10 +60,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -72,7 +75,7 @@ jobs:
         run: npm run e2e -w @s3t-pulse/e2e
         env:
           CI: 'true'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: playwright-report
