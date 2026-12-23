@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { z } from 'zod';
 
-// Local development reads server/.env; on the host (Render) the same names come from the
+// Local development reads apps/api/.env; on the host (Render) the same names come from the
 // dashboard, so a missing .env file is fine. Values already set in the environment win.
 if (existsSync('.env')) process.loadEnvFile('.env');
 

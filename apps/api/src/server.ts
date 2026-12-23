@@ -3,7 +3,15 @@ import { env } from './config/env.js';
 import { connectDb, disconnectDb } from './db.js';
 
 // Entry point: connect to MongoDB first, then accept HTTP traffic.
-await connectDb();
+// Startup failures log name + message only (rule W11): the raw driver error carries hostnames,
+// topology and stack traces that do not belong in logs.
+try {
+  await connectDb();
+} catch (err) {
+  const e = err instanceof Error ? err : new Error(String(err));
+  console.error(`[mongo] could not connect: ${e.name}: ${e.message}`);
+  process.exit(1);
+}
 
 const server = createApp().listen(env.PORT, () => {
   console.log(`S3T Pulse API listening on http://localhost:${env.PORT}`);

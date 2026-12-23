@@ -10,6 +10,7 @@ Problems that were not caused by an AI tool are kept separately under **Environm
 |---|---|---|---|---|---|
 | CAP-01 | M1 workspace setup | API pinned TypeScript 7 while the web app used TypeScript 6; npm hoisted TS 7 to the root and `eslint .` crashed (`Cannot read properties of undefined (reading 'Intrinsic')`) | Medium | One TypeScript major (`~6.0.3`) in every workspace; rule added to AGENTS.md | Fixed before delivery |
 | CAP-03 | M1 app shell (`shell.css`) | Inline-nav breakpoint set at `760px`; at ~960px the brand, nav links and theme button wrapped onto two lines | Low | Breakpoint raised to `1000px`; `white-space: nowrap` on brand, nav links and header buttons | Fixed, checked by resizing the window |
+| CAP-04 | API startup (`server.ts`) | A failed MongoDB connection at startup was left unhandled, so Node printed the whole driver error object (hostnames, replica-set topology, TLS errors, stack traces), breaking rule W11 | Medium | `connectDb()` wrapped in `try/catch`; logs `name: message` only, then `process.exit(1)` | Fixed, verified with a real failed connection |
 
 ### CAP-01 — Mixed TypeScript majors in one workspace
 1. **Prompt:** "Scaffold the monorepo: API from Lab 6 HW3, web app from the HW3 client."
@@ -28,6 +29,20 @@ Problems that were not caused by an AI tool are kept separately under **Environm
    wrapping text is not an accessibility violation, so only a visual check at ~960px caught it.
 4. **Verified fix:** Breakpoint `1000px`, `white-space: nowrap` on `.brand`, `.nav-link` and header buttons.
    Resizing the window from narrow to wide shows no wrapped header text; below 1000px the Menu drawer is used.
+
+### CAP-04 — Raw driver error printed on a failed startup connection
+1. **Prompt:** "Scaffold the API entry point: connect to MongoDB first, then start Express, with graceful shutdown."
+2. **Faulty output:** `server.ts` used a bare top-level `await connectDb();`. When Atlas could not be reached, the
+   rejected promise was never caught, so Node printed the full `MongooseServerSelectionError` object.
+3. **Root cause:** Rule W11 (log status and message only, never SDK error objects) was applied inside request
+   handlers (`middleware/errors.ts`) but not to the startup path, which runs before any middleware exists.
+4. **Verified fix:** `connectDb()` wrapped in `try/catch` that logs `[mongo] could not connect: <name>: <message>`
+   and exits with code 1.
+   - **Before:** ~290 lines of driver internals (three node hostnames, `TopologyDescription`, TLS alert errors,
+     stack traces).
+   - **After:** one line, `[mongo] could not connect: MongooseServerSelectionError: ...`, then the process stops.
+5. **Lesson:** Error-logging rules have to cover every entry point (startup, scripts, background jobs), not only
+   HTTP handlers.
 
 ## Environment incidents (not AI-caused)
 
