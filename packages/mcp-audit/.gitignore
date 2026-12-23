@@ -1,0 +1,3 @@
+# Working copy the agent is allowed to patch (re-created from fixtures/ by npm run sandbox)
+.sandbox/
+test-results/

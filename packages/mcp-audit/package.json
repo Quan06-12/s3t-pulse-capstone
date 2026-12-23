@@ -1,0 +1,34 @@
+{
+  "name": "@s3t-pulse/mcp-audit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "S3T Pulse developer QA agent: custom MCP Server v2 (3 tools) + bounded ToolLoopAgent with human approval",
+  "type": "module",
+  "scripts": {
+    "server": "tsx src/server.ts",
+    "scan": "tsx scripts/scan.ts",
+    "audit:route": "tsx scripts/audit-route.ts",
+    "sandbox": "tsx scripts/sandbox.ts",
+    "serve": "tsx scripts/serve.ts",
+    "agent": "tsx src/agent/run.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/mcp": "^2.0.121",
+    "@axe-core/playwright": "^4.14.1",
+    "@babel/parser": "^7.29.21",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ai": "^7.1.18",
+    "diff": "^9.0.0",
+    "playwright": "^1.66.1",
+    "zod": "^4.6.7"
+  }
+}

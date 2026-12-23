@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- HW2 fixture: a small evidence page with deliberate WCAG 2.2 AA problems for the QA agent.
+     Never edited in place: npm run sandbox copies it to .sandbox/broken-page, and only that copy is patched. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evidence board (fixture)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #ffffff; color: #111111; }
+      .hint { color: #b5b5b5; }
+      .card { border: 1px solid #cccccc; border-radius: 8px; padding: 1rem; max-width: 420px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Evidence board</h1>
+      <h3>Latest upload</h3>
+      <article class="card">
+        <img src="evidence.svg" width="400" height="225" />
+        <p class="hint">Uploaded 5 minutes ago</p>
+        <button type="button"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" /></svg></button>
+      </article>
+      <form>
+        <input type="text" name="caption" placeholder="Caption" />
+        <button type="submit">Post</button>
+      </form>
+    </main>
+  </body>
+</html>
