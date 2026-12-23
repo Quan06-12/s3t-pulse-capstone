@@ -32,6 +32,10 @@ const EnvSchema = z.object({
   PUSHER_KEY: z.string().min(1),
   PUSHER_SECRET: z.string().min(1),
   PUSHER_CLUSTER: z.string().min(1),
+  // Cloudinary: the secret only signs upload parameters here; files go browser -> Cloudinary.
+  CLOUDINARY_CLOUD_NAME: z.string().regex(/^[a-z0-9_-]+$/i, 'letters, digits, - and _ only'),
+  CLOUDINARY_API_KEY: z.string().min(1),
+  CLOUDINARY_API_SECRET: z.string().min(1),
   // Firebase uids with the admin role (record match results, moderate dossiers). Everyone else gets 403.
   ADMIN_UIDS: z.string().min(1).transform(csv).pipe(z.array(z.string().min(1)).min(1)),
 });
