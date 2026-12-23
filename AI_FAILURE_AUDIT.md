@@ -17,6 +17,15 @@ Problems that were not caused by an AI tool are kept separately under **Environm
 | CAP-09 | M2 reels (`reels.css`) | `object-fit: cover` on landscape evidence clips in a portrait card cropped both sides of every frame and hid burned-in text | Medium | `object-fit: contain`: evidence is shown whole, with letterboxing | Fixed in `f33a752`, checked in the browser |
 | CAP-10 | M2 petition card (`PetitionCard.tsx`) | First draft reset state with `setState` directly inside an effect when the signed-in user changed; `react-hooks/set-state-in-effect` failed lint | Low | Sign controls moved into a child keyed by `uid`, so React resets the state; the effect only reads the API | Fixed before delivery (lint run in the sandbox) |
 | CAP-11 | M2 Atlas connection diagnosis | Stated that Cloudflare WARP was the cause of the failed MongoDB connection; turning WARP off did not fix it. The real cause was the Atlas IP Access List (CAP-05) | Medium | Checked the Atlas Network Access page instead of guessing; added `0.0.0.0/0` | Corrected; lesson recorded in CAP-05 |
+| CAP-12 | A1 optimistic reactions (`ReactionStories.tsx`) | The new "Sending…" card was inserted first in a `scroll-snap` row, but the browser kept the old snap point, so the new card was pushed off-screen; the first proposed fix (`overflow-anchor: none`) changed nothing | Low | `useLayoutEffect` sets `scrollLeft = 0` when the first card is a local one | Fixed, checked online and offline in the browser |
+| CAP-13 | A2 seed scripts (`package.json`) | `npm run db:seed` failed with `ERR_MODULE_NOT_FOUND`: the Prisma client is generated into a gitignored folder, and only `dev`/`test` had a `prisma generate` pre-script | Low | `preseed` / `predb:seed` run `prisma generate` too | Fixed in `485e168` |
+| CAP-14 | A2 test config (`apps/api/vitest.config.ts`) | Fallback `DATABASE_URL` written as `postgresql://test:test@…`, a credential-shaped string in the repo; the AI's own secret scan only looked at `src/` and missed it. The A3 Gemini reviewer flagged it on PR #1 | Medium | Credentials removed (`postgresql://127.0.0.1:1/...`); the PR reviewer now scans the whole repo | Fixed in `92dd6ef`, re-run of the reviewer clean |
+| CAP-15 | A3 branch ruleset (GitHub UI) | The `protect-main` ruleset was first targeted at **All branches**, which would have required PRs for every feature-branch push | Medium | Target changed to the default branch only | Fixed before any push was blocked |
+| CAP-16 | M4 lazy Firebase (`AuthDialog.tsx`) | After moving Firebase to a dynamic import, the 120 kB chunk was still `modulepreload`-ed on every page, because the dialog kept a value import of `FirebaseError` | Medium | Duck-typed `authCode(error)` instead of `instanceof FirebaseError`; Firebase now loads on idle or on demand | Fixed, built `index.html` has no Firebase preload |
+| CAP-17 | M4 strict CSP | Zod 4 probes `new Function` at start-up to choose its JIT; with `script-src 'self'` every page logged a CSP violation | Low | `z.config({ jitless: true })` in `zodConfig.ts`, imported first so it runs before any schema | Fixed, `watchCsp` e2e helper reports 0 violations |
+| CAP-18 | M4 CI (`ci.yml`) | The `verify` job ran the mcp-audit tests without a browser; `auditWcagRoute` needs Chromium, so CI failed on the first run | Low | Install Playwright Chromium in the `verify` job | Fixed, second run green |
+| CAP-19 | M4 deploy (`apps/web/vercel.json`) | CSP `connect-src` named a guessed API origin (`s3t-pulse-api.onrender.com`); Render assigned `s3t-pulse-api-73cb.onrender.com`, so the web app would have been blocked from its own API | Medium | Origin updated after the service was live (PR #4) | Fixed, production console shows no CSP errors on `/tracker` |
+| CAP-20 | M4 Firebase init (`lib/firebase.ts`) | `getAuth()` installs the popup/redirect resolver, which injects `apis.google.com/js/api.js`; CSP blocked it, logging a console error and dropping mobile Lighthouse Best Practices to 92 | Low | `initializeAuth` with the same persistence and no popup resolver (the app only uses email + password) | Fixed (PR #5) |
 
 ### CAP-01 — Mixed TypeScript majors in one workspace
 1. **Prompt:** "Scaffold the monorepo: API from Lab 6 HW3, web app from the HW3 client."
@@ -60,12 +69,25 @@ Problems that were not caused by an AI tool are kept separately under **Environm
 - **CAP-11:** a plausible network theory (WARP's shared exit IP) was presented as the cause before it was tested.
   The test (WARP off, same error) disproved it within one step. Diagnose from the service's own settings first.
 
+### CAP-12 – CAP-20 (M3, bonuses, M4) in short
+- **CAP-12:** with `scroll-snap`, inserting at the start does not move the viewport; set the scroll position, don't guess at CSS.
+- **CAP-13:** a generated client is a build step; every script that imports it needs the generate step.
+- **CAP-14:** fake credentials are still credentials to a scanner and to a reviewer. Scan the repo, not one folder.
+- **CAP-15:** check the target of a protection rule before saving it.
+- **CAP-16:** one value import keeps a lazy chunk eager; use `import type` or duck typing.
+- **CAP-17 / CAP-20:** a strict CSP finds code that evaluates or injects scripts; fix the code, never loosen the policy.
+- **CAP-18:** tests that drive a browser need the browser installed in CI.
+- **CAP-19:** a hostname is known only after the deploy; confirm it before writing it into a policy.
+
 ## Environment incidents (not AI-caused)
 
 | ID | Where | Symptom | Cause | Fix |
 |---|---|---|---|---|
 | CAP-02 | `npm ci` on Windows | `npm test` and `npm run dev:web` failed: `Cannot find native binding` (`@rolldown/binding-win32-x64-msvc`) | Flaky DNS: the tarball fetch failed with `EAI_AGAIN`; npm skips failed optional dependencies silently | Re-ran `npm ci` with fetch retries once the network was stable |
 | CAP-05 | `npm run dev:api` → MongoDB Atlas | `MongooseServerSelectionError`; nodes reset the connection during TLS (`ECONNRESET`, `tlsv1 alert internal error`) | Atlas IP Access List held only two old single IPs; the current public IP was not on it | Added `0.0.0.0/0` (permanent, also needed by Render) |
+| CAP-21 | Vercel env vars | Production web called `http://localhost:5003` | The `VITE_API_BASE_URL` line pasted from `.env.local` replaced the production value; Vercel had saved it as **Secret**, which cannot be edited for `VITE_*` names or switched to Config | Variable deleted and re-created as **Config** with the Render URL, then redeployed |
+| CAP-22 | Branch order (A4 → M4) | `feat/m4` showed 35/58 web tests | `feat/m4` was branched before PR #2 (A4) was merged | Merged PR #2, then `git merge origin/main` into `feat/m4` |
+| CAP-23 | First Render deploy | Start-up failed: `GOOGLE_APPLICATION_CREDENTIALS: service-account file not found` | The Firebase service account is a Render **Secret File**, added after the Blueprint was created (expected) | Added `firebase-service-account.json` as a Secret File and redeployed |
 
 ### CAP-02 — Missing Rolldown native binding after `npm ci`
 1. **Symptom:** Vitest and Vite stopped at startup with `Cannot find native binding`. `npm audit` failed in the
