@@ -49,6 +49,7 @@ Problems that were not caused by an AI tool are kept separately under **Environm
 | ID | Where | Symptom | Cause | Fix |
 |---|---|---|---|---|
 | CAP-02 | `npm ci` on Windows | `npm test` and `npm run dev:web` failed: `Cannot find native binding` (`@rolldown/binding-win32-x64-msvc`) | Flaky DNS: the tarball fetch failed with `EAI_AGAIN`; npm skips failed optional dependencies silently | Re-ran `npm ci` with fetch retries once the network was stable |
+| CAP-05 | `npm run dev:api` → MongoDB Atlas | `MongooseServerSelectionError`; nodes reset the connection during TLS (`ECONNRESET`, `tlsv1 alert internal error`) | Atlas IP Access List held only two old single IPs; the current public IP was not on it | Added `0.0.0.0/0` (permanent, also needed by Render) |
 
 ### CAP-02 — Missing Rolldown native binding after `npm ci`
 1. **Symptom:** Vitest and Vite stopped at startup with `Cannot find native binding`. `npm audit` failed in the
@@ -64,3 +65,22 @@ Problems that were not caused by an AI tool are kept separately under **Environm
 5. **Lesson:** The error message suggests deleting `package-lock.json` and `node_modules`. That was the wrong move
    here: the lockfile was correct, and deleting it would re-resolve every version. Check the lockfile and the
    install log before following a generic fix.
+
+### CAP-05 — Atlas rejected the dev machine's IP
+1. **Symptom:** `npm run dev:api` stopped with `MongooseServerSelectionError`. The driver errors showed
+   `read ECONNRESET` and `tlsv1 alert internal error` on the replica-set nodes.
+2. **Evidence:**
+   - `Test-NetConnection <atlas-node> -Port 27017` → `TcpTestSucceeded : True`, so the port was reachable and
+     the rejection happened at the TLS handshake.
+   - The Atlas IP Access List contained only two single `/32` entries, both Cloudflare WARP exit IPs from earlier
+     sessions, and no `0.0.0.0/0`.
+   - With WARP on, the public IP was a third WARP address that was not on the list. With WARP off, the ISP address
+     was not on the list either. Both attempts failed the same way.
+3. **Root cause:** The access list was set up for one specific IP. WARP changes its exit IP between sessions and
+   the ISP address is dynamic, so the dev machine's address drifted off the list.
+4. **Fix:** Added `0.0.0.0/0` (permanent) in Atlas → Network Access. `npm run dev:api` then printed
+   `[mongo] connected to "s3t_pulse" (Mongoose 9.13.6)` and the API started on port 5003. The same entry is
+   needed for the Render deployment, whose outbound IPs are not fixed. The remaining protection is the database
+   user's password, kept only in `.env` and the Render dashboard.
+5. **Lesson:** Turning WARP off alone did not fix it; checking the access list did. Read the actual Atlas
+   settings before guessing at the network.
