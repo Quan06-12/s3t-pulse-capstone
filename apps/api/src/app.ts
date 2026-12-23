@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { coversRouter } from './routes/covers.js';
 import { dossiersRouter } from './routes/dossiers.js';
 
 // Builds the Express 5 app without listening, so tests can import it. Feature routers
@@ -37,6 +38,7 @@ export function createApp() {
 
   // Feature routers: must come before notFound, or every request ends in 404.
   app.use('/api/dossiers', dossiersRouter);
+  app.use('/api/dossiers', coversRouter);
 
   app.use(notFound);
   app.use(errorHandler);
