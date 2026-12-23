@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { PetitionCard } from '../components/dossier/PetitionCard';
 import { useResource } from '../hooks/useResource';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { fetchDossier } from '../lib/dossierApi';
@@ -27,6 +29,8 @@ type DossierState = ReturnType<typeof useResource<Awaited<ReturnType<typeof fetc
 
 function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState }) {
   usePageTitle(dossier.data?.title ?? `Dossier ${slug}`);
+  // Count returned by the last successful sign; wins over the loaded value until the next reload.
+  const [liveCount, setLiveCount] = useState<number | null>(null);
 
   if (dossier.status === 'loading') {
     return (
@@ -64,7 +68,7 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
       <dl className="dossier-meta">
         <div>
           <dt>Petition signatures</dt>
-          <dd>{signatureCount.toLocaleString('en-US')}</dd>
+          <dd>{(liveCount ?? signatureCount).toLocaleString('en-US')}</dd>
         </div>
         <div>
           <dt>Opened</dt>
@@ -73,6 +77,7 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
           </dd>
         </div>
       </dl>
+      <PetitionCard slug={slug} onCountChange={setLiveCount} />
       {dossier.status === 'error' && <p role="status">Showing the last loaded version. Refresh failed: {dossier.error}</p>}
     </article>
   );

@@ -24,3 +24,22 @@
   font-size: 1.5rem;
   font-weight: 800;
 }
+
+/* Petition card under the key facts. */
+.petition {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-width: 60ch;
+}
+
+.petition h2 {
+  font-size: 1.25rem;
+}
+
+.petition__done {
+  color: var(--success);
+  font-weight: 600;
+}
