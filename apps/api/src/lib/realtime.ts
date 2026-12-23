@@ -15,3 +15,9 @@ export function broadcastSignatureCount(slug: string, signatureCount: number): v
     console.error(`[pusher] trigger failed: ${e.name}: ${e.message}`);
   });
 }
+// Man Dan FC tracker channels (ported from Lab 6 HW3). The "pulse-" prefix keeps them apart from
+// the HW3 app, which uses the same Pusher app with "hw3-" channels.
+export const TRACKER_CHANNEL = 'pulse-tracker';
+export const TRACKER_UPDATED = 'summary';
+export const REACTIONS_CHANNEL = 'pulse-reactions';
+export const REACTION_INSERTED = 'inserted';

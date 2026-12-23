@@ -1,8 +1,9 @@
 import { createApp } from './app.js';
+import { startChangeStreams, stopChangeStreams } from './changeStream.js';
 import { env } from './config/env.js';
 import { connectDb, disconnectDb } from './db.js';
 
-// Entry point: connect to MongoDB first, then accept HTTP traffic.
+// Entry point: connect to MongoDB first, start the tracker Change Streams, then accept HTTP traffic.
 // Startup failures log name + message only (rule W11): the raw driver error carries hostnames,
 // topology and stack traces that do not belong in logs.
 try {
@@ -12,16 +13,18 @@ try {
   console.error(`[mongo] could not connect: ${e.name}: ${e.message}`);
   process.exit(1);
 }
+startChangeStreams();
 
 const server = createApp().listen(env.PORT, () => {
   console.log(`S3T Pulse API listening on http://localhost:${env.PORT}`);
   console.log(`[cors] allowlist: ${env.CLIENT_ORIGIN.join(', ')}`);
 });
 
-// Graceful shutdown (Ctrl+C or host stop): stop accepting requests, then close Mongo.
+// Graceful shutdown (Ctrl+C or host stop): stop accepting requests, close the streams, then Mongo.
 async function shutdown(signal: string) {
   console.log(`[server] ${signal} received, shutting down`);
   server.close();
+  await stopChangeStreams();
   await disconnectDb();
   process.exit(0);
 }
