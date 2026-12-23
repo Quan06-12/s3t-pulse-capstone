@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiError, getJson } from './http';
+import { ApiError, getJson, postJson } from './http';
 
 // Response contract of GET /api/dossiers/:id (apps/api/src/routes/dossiers.ts).
 // The page only ever sees data that passed this schema.
@@ -23,4 +23,18 @@ export async function fetchDossier(slug: string, signal: AbortSignal): Promise<D
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
+}
+
+// Response of POST /api/dossiers/:id/sign (201 first signature, 200 already signed).
+export const SignResultSchema = z.object({
+  signed: z.literal(true),
+  alreadySigned: z.boolean(),
+  signatureCount: z.number().int().min(0),
+});
+
+export type SignResult = z.infer<typeof SignResultSchema>;
+
+// clientRequestId is made once per click and reused on retry, so a resent request is not counted twice.
+export function signDossier(slug: string, clientRequestId: string, token: string): Promise<SignResult> {
+  return postJson(`/api/dossiers/${encodeURIComponent(slug)}/sign`, { clientRequestId }, SignResultSchema, token);
 }

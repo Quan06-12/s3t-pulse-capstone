@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DossierSchema, fetchDossier } from '../lib/dossierApi';
+import { DossierSchema, fetchDossier, signDossier } from '../lib/dossierApi';
 
 const sample = {
   slug: 'case-001',
@@ -37,5 +37,31 @@ describe('dossier API client', () => {
   it('still throws on a server error', async () => {
     mockFetch(500, { error: 'Internal error' });
     await expect(fetchDossier('case-001', new AbortController().signal)).rejects.toThrow('Internal error');
+  });
+});
+
+describe('signDossier', () => {
+  const id = '6f1c2d3e-4a5b-4c6d-8e7f-001122334455';
+
+  it('sends the request id and the bearer token', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ signed: true, alreadySigned: false, signatureCount: 1 }), { status: 201 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(signDossier('case-001', id, 'tok')).resolves.toEqual({ signed: true, alreadySigned: false, signatureCount: 1 });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/api\/dossiers\/case-001\/sign$/);
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer tok' });
+    expect(JSON.parse(String(init.body))).toEqual({ clientRequestId: id });
+  });
+
+  it('accepts an already-signed answer', async () => {
+    mockFetch(200, { signed: true, alreadySigned: true, signatureCount: 1 });
+    await expect(signDossier('case-001', id, 'tok')).resolves.toMatchObject({ alreadySigned: true });
+  });
+
+  it('surfaces 401 as an error', async () => {
+    mockFetch(401, { error: 'Invalid or expired token' });
+    await expect(signDossier('case-001', id, 'bad')).rejects.toThrow('Invalid or expired token');
   });
 });
