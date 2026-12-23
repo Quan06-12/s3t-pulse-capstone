@@ -103,5 +103,6 @@ contents do not match the usual one-change-per-commit rule; history that was alr
 | 1 | `c6248ac` | Bonus A4: security headers, magic-byte sniffing, INP batching, 44px targets (#2) | Squash of PR #2 |
 | 2 | `e048150` | M4: CI, Playwright + axe e2e, Sentry, lazy Firebase, CSP and deploy config (#3) | Squash of PR #3 (CAP-16 – CAP-18 fixed inside) |
 | 3 | `d8e6f3d` | fix(m4): allow the deployed Render API origin in the web CSP (#4) | CAP-19 |
-| 4 | *(PR #5)* | fix(m4): init Firebase Auth without the popup resolver so the CSP never blocks gapi | CAP-20 |
-| 5 | *(this PR)* | docs(m4): record M3, bonus and M4 work, deploy URLs and audit entries |  |
+| 4 | `630b86a` | fix(m4): init Firebase Auth without the popup resolver so the CSP never blocks gapi (#5) | CAP-20 |
+| 5 | `d69b939` | docs(m4): record M3, bonus and M4 work, deploy URLs and audit entries (#6) |  |
+| 6 | *(this PR)* | docs(m4): add production Lighthouse results and final commit hashes |  |

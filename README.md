@@ -37,8 +37,16 @@ bounded by `stopWhen` and human approval.
 | Data | MongoDB Atlas (`s3t_pulse`) + Neon Postgres (`neondb`, ap-southeast-1) | — |
 | Monitoring | Sentry projects `s3t-pulse-web` and `s3t-pulse-api` | — |
 
-Lighthouse on production (PageSpeed Insights, 24 Dec 2026), home page: desktop 100 / 100 / 100 / 100,
-mobile 100 / 100 / 92 / 100 before PR #5 (Best Practices: CSP blocked the Google API script, CAP-20).
+Lighthouse on production (PageSpeed Insights, mobile, 24 Dec 2026, after PR #5):
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| `/` | 100 | 100 | 100 | 100 |
+| `/tracker` | 100 | 100 | 100 | 100 |
+| `/reels` | 98 | 100 | 100 | 100 |
+| `/agent` | 100 | 100 | 100 | 100 |
+
+Desktop `/` scored 100 in all four. Before PR #5, mobile Best Practices was 92 (CAP-20).
 
 `main` is protected by the `protect-main` ruleset: pull request required, checks `verify`, `e2e` and `review`
 must pass, no force pushes. The PR reviewer bot can only comment; a human merges.
