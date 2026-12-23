@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { CoverUploadForm } from '../components/dossier/CoverUploadForm';
 import { PetitionCard } from '../components/dossier/PetitionCard';
 import { useLiveSignatureCount } from '../hooks/useLiveSignatureCount';
 import { useResource } from '../hooks/useResource';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { coverDisplayUrl } from '../lib/cloudinaryUpload';
 import { fetchDossier } from '../lib/dossierApi';
 import { DossierIdSchema } from '../lib/dossierId';
 import '../styles/dossier.css';
@@ -35,6 +37,8 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
   const [liveCount, setLiveCount] = useState(0);
   const raiseCount = useCallback((n: number) => setLiveCount((prev) => Math.max(prev, n)), []);
   useLiveSignatureCount(slug, raiseCount);
+  // Cover saved in this session (admin upload) wins over the loaded one until the next reload.
+  const [newCover, setNewCover] = useState<string | null>(null);
 
   if (dossier.status === 'loading') {
     return (
@@ -62,6 +66,7 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
   }
 
   const { title, summary, signatureCount, createdAt } = dossier.data;
+  const cover = newCover ?? dossier.data.coverUrl;
   return (
     <article aria-labelledby="dossier-title">
       <p className="eyebrow">Case dossier · {slug}</p>
@@ -69,6 +74,10 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
         {title}
       </h1>
       <p className="lead">{summary}</p>
+      {cover && (
+        // width/height reserve the space (no layout shift); Cloudinary serves a resized modern format.
+        <img className="dossier-cover" src={coverDisplayUrl(cover)} alt={`Cover image for ${title}`} width={1200} height={675} />
+      )}
       <dl className="dossier-meta">
         <div>
           <dt>Petition signatures</dt>
@@ -82,6 +91,7 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
         </div>
       </dl>
       <PetitionCard slug={slug} onCountChange={raiseCount} />
+      <CoverUploadForm slug={slug} onUploaded={setNewCover} />
       {dossier.status === 'error' && <p role="status">Showing the last loaded version. Refresh failed: {dossier.error}</p>}
     </article>
   );
