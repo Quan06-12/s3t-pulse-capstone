@@ -11,10 +11,12 @@
     "start": "tsx src/server.ts",
     "pretypecheck": "prisma generate",
     "typecheck": "tsc --noEmit",
+    "preseed": "prisma generate",
     "seed": "tsx src/scripts/seed.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:status": "prisma migrate status",
+    "predb:seed": "prisma generate",
     "db:seed": "tsx src/scripts/seedRbac.ts",
     "pretest": "prisma generate",
     "test": "vitest run --passWithNoTests"
