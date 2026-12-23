@@ -36,7 +36,9 @@ const EnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().regex(/^[a-z0-9_-]+$/i, 'letters, digits, - and _ only'),
   CLOUDINARY_API_KEY: z.string().min(1),
   CLOUDINARY_API_SECRET: z.string().min(1),
-  // Firebase uids with the admin role (record match results, moderate dossiers). Everyone else gets 403.
+  // Neon Postgres, POOLED url (host contains -pooler): users, roles and the moderation audit log.
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must start with postgresql://'),
+  // Firebase uids that `npm run db:seed` grants the admin role. The API itself checks roles in Postgres.
   ADMIN_UIDS: z.string().min(1).transform(csv).pipe(z.array(z.string().min(1)).min(1)),
 });
 
