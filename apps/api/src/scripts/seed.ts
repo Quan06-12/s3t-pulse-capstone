@@ -1,10 +1,17 @@
+import { randomUUID } from 'node:crypto';
 import { connectDb, disconnectDb } from '../db.js';
+import { FOCUS_TEAM, LEAGUE_TEAMS, trackerSummary } from '../lib/league.js';
+import { demoSeason, nextFocusFixture } from '../lib/season.js';
+import { toMatchResult } from '../lib/serialize.js';
 import { DossierModel } from '../models/Dossier.js';
+import { Match } from '../models/Match.js';
+import { Reaction } from '../models/Reaction.js';
 import { ReelModel } from '../models/Reel.js';
 import { SignatureModel } from '../models/Signature.js';
 
-// Dev-only seed: replaces dossiers, signatures and reels with a small known set
-// (run: npm run seed -w @s3t-pulse/api). Signatures are cleared so the counters start at 0 again.
+// Dev-only seed: replaces dossiers, signatures, reels, tracker matches and fan reactions with a
+// small known set (run: npm run seed -w @s3t-pulse/api). Signatures are cleared so the petition
+// counters start at 0 again; the tracker gets the deterministic demo season from Lab 6 HW3.
 const dossiers = [
   {
     slug: 'case-001',
@@ -48,6 +55,19 @@ try {
   await ReelModel.deleteMany({});
   await ReelModel.insertMany(reels);
   console.log(`[seed] inserted ${dossiers.length} dossiers and ${reels.length} reels, cleared signatures`);
+
+  // Tracker: indexes first (unique keys + reaction TTL), then the demo season.
+  await Promise.all([Match.syncIndexes(), Reaction.syncIndexes()]);
+  await Promise.all([Match.deleteMany({}), Reaction.deleteMany({})]);
+  const season = demoSeason(new Date());
+  await Match.insertMany(season.map((m) => ({ ...m, clientRequestId: randomUUID(), createdBy: 'seed' })));
+  const s = trackerSummary(LEAGUE_TEAMS, (await Match.find().lean()).map(toMatchResult));
+  console.log(
+    `[seed] inserted ${season.length} results: ${FOCUS_TEAM} ${s.position}/${LEAGUE_TEAMS.length}, ` +
+      `losing streak ${s.currentLosingStreak}, gap to 2nd from bottom ${s.pointsGapToSecondFromBottom}`,
+  );
+  const next = nextFocusFixture();
+  console.log(`[seed] next fixture to record live: matchday ${next.matchday}, ${next.home} vs ${next.away}`);
 } catch (err) {
   // Rule W11: name + message only
   const e = err instanceof Error ? err : new Error(String(err));
