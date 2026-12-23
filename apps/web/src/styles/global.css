@@ -152,3 +152,38 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* WebMCP consent dialog (mounted once in the shell, used on every page). */
+.consent-dialog {
+  width: min(92vw, 480px);
+  padding: 1.5rem;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.consent-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.consent-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.consent-summary {
+  margin: 0;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
