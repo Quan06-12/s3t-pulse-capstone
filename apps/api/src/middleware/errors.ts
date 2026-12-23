@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import mongoose from 'mongoose';
 import { ZodError } from 'zod';
+import { reportServerError } from '../lib/monitoring.js';
 
 // Throw this from a handler for an expected failure with a specific status code.
 export class HttpError extends Error {
@@ -20,7 +21,7 @@ export const notFound: RequestHandler = (req, res) => {
 
 // Express 5 forwards rejected promises from async handlers here automatically,
 // so routes need no try/catch boilerplate (slide 12).
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof ZodError) {
     res.status(400).json({
       error: 'Validation failed',
@@ -47,5 +48,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   }
 
   console.error('[error]', err instanceof Error ? `${err.name}: ${err.message}` : 'non-Error thrown');
+  reportServerError(err, `${req.method} ${req.route?.path ?? req.path}`);
   res.status(500).json({ error: 'Internal Server Error' });
 };

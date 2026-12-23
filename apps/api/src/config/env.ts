@@ -38,6 +38,11 @@ const EnvSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().min(1),
   // Neon Postgres, POOLED url (host contains -pooler): users, roles and the moderation audit log.
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must start with postgresql://'),
+  // Optional: Sentry project DSN for the API (M4). Unset = no error reporting.
+  SENTRY_DSN: z
+    .union([z.url(), z.literal('')])
+    .optional()
+    .transform((v) => v || undefined),
   // Firebase uids that `npm run db:seed` grants the admin role. The API itself checks roles in Postgres.
   ADMIN_UIDS: z.string().min(1).transform(csv).pipe(z.array(z.string().min(1)).min(1)),
 });
