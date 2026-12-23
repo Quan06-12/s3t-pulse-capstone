@@ -4,7 +4,10 @@ import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { coversRouter } from './routes/covers.js';
 import { dossiersRouter } from './routes/dossiers.js';
+import { matchesRouter } from './routes/matches.js';
+import { reactionsRouter } from './routes/reactions.js';
 import { reelsRouter } from './routes/reels.js';
+import { trackerRouter } from './routes/tracker.js';
 
 // Builds the Express 5 app without listening, so tests can import it. Feature routers
 // (dossiers, petitions, reels, media, tracker) are mounted under /api in later milestones.
@@ -41,6 +44,10 @@ export function createApp() {
   app.use('/api/dossiers', dossiersRouter);
   app.use('/api/dossiers', coversRouter);
   app.use('/api/reels', reelsRouter);
+  // Track B: Man Dan FC tracker (ported from Lab 6 HW3)
+  app.use('/api/tracker', trackerRouter);
+  app.use('/api/matches', matchesRouter);
+  app.use('/api/reactions', reactionsRouter);
 
   app.use(notFound);
   app.use(errorHandler);
