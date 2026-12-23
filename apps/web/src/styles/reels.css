@@ -44,7 +44,7 @@
 .reel__video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain; /* evidence: show the whole frame, never crop it */
 }
 
 /* Overlay sits on video, so it uses fixed light-on-dark colours in both themes. */
