@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { PetitionCard } from '../components/dossier/PetitionCard';
+import { useLiveSignatureCount } from '../hooks/useLiveSignatureCount';
 import { useResource } from '../hooks/useResource';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { fetchDossier } from '../lib/dossierApi';
@@ -29,8 +30,11 @@ type DossierState = ReturnType<typeof useResource<Awaited<ReturnType<typeof fetc
 
 function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState }) {
   usePageTitle(dossier.data?.title ?? `Dossier ${slug}`);
-  // Count returned by the last successful sign; wins over the loaded value until the next reload.
-  const [liveCount, setLiveCount] = useState<number | null>(null);
+  // Newest count from our own sign or from Pusher. Counts only grow (no un-sign), so the highest
+  // value wins: an event that arrives late or out of order can never move the number backwards.
+  const [liveCount, setLiveCount] = useState(0);
+  const raiseCount = useCallback((n: number) => setLiveCount((prev) => Math.max(prev, n)), []);
+  useLiveSignatureCount(slug, raiseCount);
 
   if (dossier.status === 'loading') {
     return (
@@ -68,7 +72,7 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
       <dl className="dossier-meta">
         <div>
           <dt>Petition signatures</dt>
-          <dd>{(liveCount ?? signatureCount).toLocaleString('en-US')}</dd>
+          <dd>{Math.max(liveCount, signatureCount).toLocaleString('en-US')}</dd>
         </div>
         <div>
           <dt>Opened</dt>
@@ -77,7 +81,7 @@ function DossierBody({ slug, dossier }: { slug: string; dossier: DossierState })
           </dd>
         </div>
       </dl>
-      <PetitionCard slug={slug} onCountChange={setLiveCount} />
+      <PetitionCard slug={slug} onCountChange={raiseCount} />
       {dossier.status === 'error' && <p role="status">Showing the last loaded version. Refresh failed: {dossier.error}</p>}
     </article>
   );
