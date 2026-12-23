@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchReactions } from '../lib/trackerApi';
 import { subscribe } from '../lib/realtime';
+import { createFrameBatcher } from '../lib/frameBatch';
 import { isOwnEcho } from '../lib/reactionSync';
 import { activeReactions, mergeReaction } from '../lib/trackerText';
 import { ReactionSchema, type Reaction } from '../lib/trackerSchemas';
@@ -43,10 +44,12 @@ export function useReactions() {
     load();
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', load);
+    // Bonus A4: a burst of reactions (right after a goal) renders once per frame, not once per event.
+    const batch = createFrameBatcher<Reaction>((items) => setReactions((prev) => items.reduce(mergeReaction, prev)));
     const unsubscribe = subscribe('pulse-reactions', 'inserted', (raw) => {
       const parsed = ReactionSchema.safeParse(raw);
       if (!parsed.success || isOwnEcho(parsed.data, activeRequestIds.current)) return;
-      setReactions((prev) => mergeReaction(prev, parsed.data));
+      batch.push(parsed.data);
     });
     const timer = setInterval(() => setNow(Date.now()), MINUTE);
 
@@ -55,6 +58,7 @@ export function useReactions() {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', load);
       unsubscribe();
+      batch.cancel();
       clearInterval(timer);
     };
   }, []);

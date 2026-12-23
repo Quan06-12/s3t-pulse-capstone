@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { securityHeaders } from './middleware/securityHeaders.js';
 import { auditRouter } from './routes/audit.js';
 import { coversRouter } from './routes/covers.js';
 import { dossiersRouter } from './routes/dossiers.js';
@@ -16,10 +17,7 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    next();
-  });
+  app.use(securityHeaders);
 
   // CORS allowlist from env; any other browser origin gets no CORS headers.
   // sentry-trace + baggage: the web app's Sentry tracing links browser spans to API calls.
