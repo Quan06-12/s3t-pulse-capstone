@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { SignedUploadSchema, type SignedUpload } from './cloudinaryUpload';
 import { ApiError, getJson, postJson } from './http';
+import type { AllowedType } from './uploadGuard';
 
 // Response contract of GET /api/dossiers/:id (apps/api/src/routes/dossiers.ts).
 // The page only ever sees data that passed this schema.
@@ -55,3 +57,25 @@ export const SignatureCountEventSchema = z.object({
   slug: z.string(),
   signatureCount: z.number().int().min(0),
 });
+
+// Admin only: signed fields for one direct cover upload (403 for everyone else).
+export function signCoverUpload(slug: string, file: { type: AllowedType; size: number }, token: string): Promise<SignedUpload> {
+  return postJson(
+    `/api/dossiers/${encodeURIComponent(slug)}/cover/sign`,
+    { mimeType: file.type, size: file.size },
+    SignedUploadSchema,
+    token,
+  );
+}
+
+// Admin only: store the uploaded image as the dossier cover. The API checks the URL is ours.
+export async function saveCover(slug: string, coverUrl: string, token: string): Promise<string> {
+  const res = await postJson(
+    `/api/dossiers/${encodeURIComponent(slug)}/cover`,
+    { coverUrl },
+    z.object({ coverUrl: z.url() }),
+    token,
+    'PATCH',
+  );
+  return res.coverUrl;
+}
