@@ -35,18 +35,18 @@ export async function getJson<T>(path: string, schema: z.ZodType<T>, signal?: Ab
   return readJson(await fetch(`${API}${path}`, init), schema);
 }
 
-// POST/PATCH with a Firebase ID token. The token comes from the caller so this file stays free of auth code.
+// POST/PATCH/DELETE with a Firebase ID token. The token comes from the caller so this file stays free of auth code.
 export async function postJson<T>(
   path: string,
   body: unknown,
   schema: z.ZodType<T>,
   token: string,
-  method: 'POST' | 'PATCH' = 'POST',
+  method: 'POST' | 'PATCH' | 'DELETE' = 'POST',
 ): Promise<T> {
   const res = await fetch(`${API}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(body),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   return readJson(res, schema);
 }
