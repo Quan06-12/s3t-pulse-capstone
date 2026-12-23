@@ -18,7 +18,8 @@ const origin = process.env['MCP_HTTP_ORIGIN'] ?? new URL(endpoint).origin;
 const preview = (process.env['PREVIEW_URL'] ?? 'http://127.0.0.1:4173').replace(/\/+$/, '');
 const out = process.argv[2] ?? 'review.md';
 const ROUTES = ['/', '/reels', '/dossier/case-001', '/tracker', '/agent'];
-const SCAN_DIRS = ['apps/web/src', 'apps/web/dist', 'apps/api/src', 'packages/mcp-audit/src'];
+// The whole tracked repo (configs and tests too, not just src/) plus the built bundle, which is git-ignored.
+const SCAN_DIRS = ['.', 'apps/web/dist'];
 
 interface ToolText {
   content?: { type: string; text?: string }[];

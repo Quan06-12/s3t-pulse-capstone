@@ -20,7 +20,8 @@ export default defineConfig({
       CLOUDINARY_API_SECRET: 'test',
       // Port 1: nothing listens, so a test that reached Postgres would fail fast instead of hanging.
       // TEST_DATABASE_URL (a throwaway, migrated Postgres) turns on rbacAudit.int.test.ts.
-      DATABASE_URL: process.env['TEST_DATABASE_URL'] ?? 'postgresql://test:test@127.0.0.1:1/s3t_pulse_test',
+      // No user:password in the fake URL: credentialed DB URLs are what the secret scanner (rightly) flags.
+      DATABASE_URL: process.env['TEST_DATABASE_URL'] ?? 'postgresql://127.0.0.1:1/s3t_pulse_test',
       ADMIN_UIDS: 'test-admin',
     },
   },
