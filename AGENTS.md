@@ -7,6 +7,9 @@ Rules for AI coding agents (Claude, Copilot, Cursor, the in-repo MCP QA agent) w
 - Web: React 19 `createRoot`, TypeScript strict (`tsconfig.base.json`), React Router v7 data router, Zod v4,
   split context + pure `useReducer`, Vite.
 - API: Express 5 (async errors), Mongoose 9 (patched MongoDB driver), Firebase Admin Bearer guard, Pusher.
+- Polyglot data (Bonus A2): MongoDB keeps content (dossiers, reels, matches, reactions, Change Streams);
+  Neon PostgreSQL via Prisma 7 keeps `users`, `roles`, `user_roles` and the append-only `moderation_audit_log`.
+  Prisma is pinned to 7.10.x (8.0 shipped on 2026-12-22 with a new toolchain; its driver adapters are still 7.10).
 - TypeScript is pinned to one major version across workspaces (`~6.0.3`): typescript-eslint loads the hoisted
   `typescript`, and TypeScript 7 (native) has no compiler API for it.
 
@@ -26,6 +29,9 @@ Rules for AI coding agents (Claude, Copilot, Cursor, the in-repo MCP QA agent) w
 - Never use `ReactDOM.render`, Firebase compat/v8, `gridfs-stream`, Heroku URLs, MCP v1 `server.tool()`.
 - Never print SDK error objects (they can contain credentials); log status and `message` only.
 - Never give an agent a mutating tool without human approval, or run an agent loop without `stopWhen`.
+- Never edit an applied migration; add a new one. Never UPDATE or DELETE `moderation_audit_log` (a trigger rejects it).
+- Never build SQL by string concatenation: use Prisma queries or the `$executeRaw`/`$queryRaw` tagged templates.
+- Admin checks read roles from Postgres (`requireAdmin`); `ADMIN_UIDS` only seeds the first admins.
 
 ## Agent surfaces (M3)
 ### In-app WebMCP tools (`apps/web/src/agent`, page `/agent`)
