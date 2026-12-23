@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { FirebaseError } from 'firebase/app';
 import { SignInSchema, SignUpSchema, fieldErrors, type SignInInput, type SignUpInput } from '../../lib/authSchemas';
 import '../../styles/auth.css';
 
@@ -12,10 +11,18 @@ interface AuthDialogProps {
   onSignUp: (input: SignUpInput) => Promise<void>;
 }
 
+// Firebase Auth errors carry a string code like "auth/wrong-password". Read it by shape instead of
+// `instanceof FirebaseError`, so this dialog does not pull the Firebase SDK into the first bundle (M4).
+function authCode(err: unknown): string | null {
+  const code = (err as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && code.startsWith('auth/') ? code : null;
+}
+
 // Maps common Firebase Auth codes to short, user-facing messages (never the raw SDK error).
 function authMessage(err: unknown): string {
-  if (err instanceof FirebaseError) {
-    switch (err.code) {
+  const code = authCode(err);
+  if (code) {
+    switch (code) {
       case 'auth/invalid-credential':
       case 'auth/wrong-password':
       case 'auth/user-not-found':
