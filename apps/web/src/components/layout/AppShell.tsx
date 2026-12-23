@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
+import { useWebMcpTools } from '../../agent/useWebMcpTools';
 import { useGoToHotkeys } from '../../hooks/useGoToHotkeys';
+import { ConsentDialog } from '../agent/ConsentDialog';
 import { useUiDispatch, useUiState } from '../../state/uiContext';
 import { NavDrawer } from './NavDrawer';
 import { NavLinks } from './NavLinks';
@@ -15,6 +17,7 @@ export function AppShell() {
   const main = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
   useGoToHotkeys();
+  useWebMcpTools();
 
   useEffect(() => {
     if (firstRender.current) {
@@ -58,7 +61,9 @@ export function AppShell() {
 
       <footer className="site-footer">
         <div className="site-footer__inner">
-          <p>S3T Pulse · UIT Lab 6 capstone</p>
+          <p>
+            S3T Pulse · UIT Lab 6 capstone · <Link to="/agent">Agent console</Link>
+          </p>
           <p>
             Shortcuts: <kbd>g</kbd> <kbd>h</kbd> home · <kbd>g</kbd> <kbd>r</kbd> reels · <kbd>g</kbd> <kbd>t</kbd> tracker
           </p>
@@ -66,6 +71,7 @@ export function AppShell() {
       </footer>
 
       <NavDrawer />
+      <ConsentDialog />
       <p className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </p>

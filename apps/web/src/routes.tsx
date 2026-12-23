@@ -16,6 +16,7 @@ export const router = createBrowserRouter([
       { path: 'reels', lazy: page(() => import('./pages/ReelsPage')) },
       { path: 'dossier/:id', lazy: page(() => import('./pages/DossierPage')) },
       { path: 'tracker', lazy: page(() => import('./pages/TrackerPage')) },
+      { path: 'agent', lazy: page(() => import('./pages/AgentPage')) },
       { path: '*', lazy: page(() => import('./pages/NotFoundPage')) },
     ],
   },
