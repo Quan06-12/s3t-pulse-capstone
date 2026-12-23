@@ -27,8 +27,14 @@ let loading: Promise<FirebaseAuth | null> | null = null;
 /** One shared Auth instance for the whole app; null when Firebase is not configured. */
 export function loadAuth(): Promise<FirebaseAuth | null> {
   if (!firebaseReady) return Promise.resolve(null);
+  // initializeAuth instead of getAuth: getAuth also installs the popup/redirect resolver, which
+  // injects https://apis.google.com/js/api.js. This app only uses email + password, so that
+  // script is dead weight and the strict CSP (script-src 'self') rightly blocks it, which logged a
+  // console error and cost Lighthouse Best Practices points. Persistence order matches getAuth.
   loading ??= Promise.all([import('firebase/app'), import('firebase/auth')]).then(([appSdk, sdk]) => ({
-    auth: sdk.getAuth(appSdk.initializeApp(config)),
+    auth: sdk.initializeAuth(appSdk.initializeApp(config), {
+      persistence: [sdk.indexedDBLocalPersistence, sdk.browserLocalPersistence, sdk.browserSessionPersistence],
+    }),
     sdk,
   }));
   return loading;
