@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchReactions } from '../lib/trackerApi';
 import { subscribe } from '../lib/realtime';
+import { isOwnEcho } from '../lib/reactionSync';
 import { activeReactions, mergeReaction } from '../lib/trackerText';
 import { ReactionSchema, type Reaction } from '../lib/trackerSchemas';
 import type { LoadStatus } from './useTracker';
@@ -15,6 +16,8 @@ export function useReactions() {
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [now, setNow] = useState(() => Date.now());
+  // clientRequestIds this tab is sending right now: their Pusher echo is dropped (the POST answer is merged instead).
+  const activeRequestIds = useRef(new Set<string>());
 
   useEffect(() => {
     let controller = new AbortController();
@@ -42,7 +45,8 @@ export function useReactions() {
     window.addEventListener('online', load);
     const unsubscribe = subscribe('pulse-reactions', 'inserted', (raw) => {
       const parsed = ReactionSchema.safeParse(raw);
-      if (parsed.success) setReactions((prev) => mergeReaction(prev, parsed.data));
+      if (!parsed.success || isOwnEcho(parsed.data, activeRequestIds.current)) return;
+      setReactions((prev) => mergeReaction(prev, parsed.data));
     });
     const timer = setInterval(() => setNow(Date.now()), MINUTE);
 
@@ -57,6 +61,8 @@ export function useReactions() {
 
   // The poster sees their reaction at once; the Pusher copy is then dropped by the _id dedupe.
   const addReaction = useCallback((r: Reaction) => setReactions((prev) => mergeReaction(prev, r)), []);
+  const trackRequest = useCallback((id: string) => activeRequestIds.current.add(id), []);
+  const untrackRequest = useCallback((id: string) => activeRequestIds.current.delete(id), []);
 
-  return { reactions: activeReactions(reactions, now), status, now, addReaction };
+  return { reactions: activeReactions(reactions, now), status, now, addReaction, trackRequest, untrackRequest };
 }

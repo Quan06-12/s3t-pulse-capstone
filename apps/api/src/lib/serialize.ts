@@ -33,5 +33,7 @@ export function toReactionJson(doc: WithId<ReactionDoc>) {
     text: doc.text,
     createdAt: new Date(doc.createdAt).toISOString(),
     expiresAt: new Date(doc.expiresAt).toISOString(),
+    // Lets the poster's tab recognise its own Pusher echo (Bonus A1). A random UUID, not personal data.
+    clientRequestId: doc.clientRequestId,
   };
 }

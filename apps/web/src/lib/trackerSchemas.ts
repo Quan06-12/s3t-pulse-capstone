@@ -61,6 +61,8 @@ export const ReactionSchema = z.object({
   text: z.string().max(140),
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
+  // Echoed by the API so the poster's tab can drop its own Pusher copy (Bonus A1).
+  clientRequestId: z.uuid().optional(),
 });
 export type Reaction = z.infer<typeof ReactionSchema>;
 export const ReactionListSchema = z.array(ReactionSchema);
